@@ -19,12 +19,14 @@ try {
   // sem .env — segue com o ambiente do processo
 }
 
-const { iniciarFila, pararFila } = await import("./fila.js");
+const { iniciarFila, pararFila, FILAS } = await import("./fila.js");
 const { iniciarHealthServer } = await import("./health.js");
 const { iniciarGestorSockets } = await import("./sockets/gestor.js");
 const { iniciarOutboxEnvio } = await import("./consumers/outbox-envio.js");
 const { iniciarConsumerIaTurno } = await import("./consumers/ia-turno.js");
 const { iniciarConsumerExpirarEnvios } = await import("./consumers/expirar-envios.js");
+const { iniciarConsumerTrocasDePlano } = await import("./consumers/trocas-de-plano.js");
+const { iniciarDrenoDeEventos } = await import("./consumers/eventos-canal.js");
 
 const PORTA_HEALTH = Number(process.env.PORT ?? 8080);
 
@@ -48,7 +50,11 @@ async function main(): Promise<void> {
 
   await iniciarFila(databaseUrl);
   desligar.push(pararFila);
-  console.log("[worker] fila pg-boss pronta (ia-turno, expirar-propostas, expirar-envios)");
+  // A lista sai de `FILAS`, não escrita à mão: a versão anterior era literal e
+  // ficou desatualizada no dia em que a quarta fila entrou — um log que afirma
+  // três quando são quatro é pior que um log sem detalhe, porque quem depura
+  // confia nele.
+  console.log(`[worker] fila pg-boss pronta (${Object.values(FILAS).join(", ")})`);
 
   desligar.push(iniciarGestorSockets());
   console.log("[worker] gestor de sockets Baileys ativo (reconciliação a cada 15s)");
@@ -56,8 +62,12 @@ async function main(): Promise<void> {
   desligar.push(iniciarOutboxEnvio());
   console.log("[worker] outbox de envio ativo (varredura a cada 3s)");
 
+  desligar.push(iniciarDrenoDeEventos());
+  console.log("[worker] dreno de eventos de webhook ativo (varredura a cada 2s)");
+
   await iniciarConsumerIaTurno();
   await iniciarConsumerExpirarEnvios();
+  await iniciarConsumerTrocasDePlano();
 }
 
 // Baileys engole rejections internas (fix herdado do ev-tracker, doc 08 §3.2):

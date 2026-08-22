@@ -38,6 +38,12 @@ export async function listarMensagensPendentesBaileys(): Promise<MensagemPendent
     where: {
       direcao: "saida",
       statusEntrega: "pendente",
+      // O filtro do soft-delete também aqui, e não só no claim: sem ele a
+      // varredura devolve a mensagem apagada a cada 3 segundos para o claim
+      // recusá-la em seguida — trabalho para nada, num laço que roda o dia
+      // inteiro. Este listador é cross-tenant (job de plataforma), então o
+      // filtro tem de ser explícito.
+      deletedAt: null,
       canal: { tipo: "whatsapp_baileys" },
     },
     select: { id: true, empresaId: true, canalId: true, conversaId: true, texto: true },
@@ -67,6 +73,36 @@ export async function listarEnviosExpirados(limite: Date): Promise<EnvioReservad
       OR: [{ envioReservadoEm: null }, { envioReservadoEm: { lt: limite } }],
     },
     select: { id: true, empresaId: true },
+    orderBy: { criadoEm: "asc" },
+    take: 50,
+  });
+}
+
+export interface EventoCanalPendente {
+  id: string;
+  empresaId: string;
+  canalId: string;
+  tipo: string;
+  payload: unknown;
+  tentativas: number;
+}
+
+// Justificativa: o dreno descobre eventos de webhook pendentes de TODOS os
+// tenants — o painel os grava sem saber qual worker vai processá-los. O
+// processamento roda por tenant, sob runWithTenant, em consumers/eventos-canal.ts.
+export async function listarEventosCanalPendentes(
+  maxTentativas: number,
+): Promise<EventoCanalPendente[]> {
+  return prismaSemTenant.eventoCanal.findMany({
+    where: { processadoEm: null, tentativas: { lt: maxTentativas } },
+    select: {
+      id: true,
+      empresaId: true,
+      canalId: true,
+      tipo: true,
+      payload: true,
+      tentativas: true,
+    },
     orderBy: { criadoEm: "asc" },
     take: 50,
   });

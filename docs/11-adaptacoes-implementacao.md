@@ -73,6 +73,24 @@ O produto é Mensvra Channel; os packages continuam `@atende/core`, `@atende/db`
 
 **Gatilho para voltar ao desenho:** a cobrança existir (E1 do plano de estágios). Autoatendimento com porta de pagamento é aquisição; sem ela é custo.
 
+## Divergência 15 — a matriz de papéis é anterior ao pivô, e o "Vendedor" não atende
+
+**Descoberto em 2026-08-22**, ao semear o time de demonstração.
+
+**O desenho diz** (doc 12 §9): o **vendedor em campo** é uma das quatro personas do produto, e ele **atende pelo celular** — responde conversa, consulta cliente, fecha pedido.
+
+**O que está implementado:** `ESCOPOS_POR_PAPEL.profissional` em `packages/core/src/identidade/papeis-padrao.ts` dá exatamente três escopos: `agenda:ler`, `agenda:criar`, `clientes:ler`. Não tem `atendimento:responder` nem `atendimento:assumir` nem `clientes:editar`. E é esse papel que aparece como **"Vendedor"** no distribuidor (`NOMES.profissional.distribuidor_alimentos`).
+
+Ou seja: **a persona "vendedor em campo" não consegue atender**. O papel com o nome dela é o mais restrito dos quatro.
+
+**Por quê:** a matriz é transcrição fiel do doc 02 §13, escrito quando a vertical era salão e clínica. Ali "profissional" é o cabeleireiro ou o dentista — quem executa o serviço e legitimamente não faz atendimento por conversa. O pivô trocou a vertical e herdou a matriz: só o **nome exibido** foi adaptado por vertical, os **escopos** não.
+
+**Por que não foi corrigido junto com a descoberta:** mexer em `ESCOPOS_POR_PAPEL` muda o que todo tenant NOVO recebe no onboarding, e ampliar escopo de um papel é decisão de produto e de segurança — não de quem estava semeando dados. Os tenants já criados não seriam afetados (os papéis são copiados no cadastro e editáveis depois), o que torna a correção barata, mas não a torna automática.
+
+O seed contorna nomeando os atendentes de demonstração como **"Televendas"** (`recepcionista`, que tem `atendimento:responder` e `atendimento:assumir`) — e o contorno está comentado lá, para ninguém concluir que é o desenho.
+
+**Gatilho:** a primeira tela pensada para o vendedor em campo. Ela vai precisar de `atendimento:responder`, e aí a escolha é explícita: ou `profissional` ganha os escopos de atendimento, ou o distribuidor ganha um quinto papel canônico.
+
 ## Decisões do ecossistema que mudam este produto (2026-08-17)
 
 Estas não são divergências de implementação: são decisões tomadas no nível da empresa, registradas em `instant-empresa/adr/`, que alteram o **desenho** deste produto. Ficam aqui porque quem lê os docs 01–12 precisa saber o que deixou de valer.

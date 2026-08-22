@@ -15,7 +15,7 @@ export const ESCOPOS_POR_PAPEL: Record<PapelCanonico, string[]> = {
   administrador: [
     "agenda:ler", "agenda:criar", "agenda:cancelar", "agenda:configurar",
     "clientes:ler", "clientes:criar", "clientes:editar", "clientes:excluir",
-    "atendimento:responder", "atendimento:assumir", "atendimento:configurar",
+    "atendimento:responder", "atendimento:assumir", "atendimento:supervisionar", "atendimento:configurar",
     "financeiro:cobrar", "financeiro:relatorios", "financeiro:configurar",
     "contratos:criar", "contratos:enviar", "contratos:cancelar",
     "fiscal:emitir", "loja:gerenciar",
@@ -25,7 +25,7 @@ export const ESCOPOS_POR_PAPEL: Record<PapelCanonico, string[]> = {
   gerente_unidade: [
     "agenda:ler", "agenda:criar", "agenda:cancelar", "agenda:configurar",
     "clientes:ler", "clientes:criar", "clientes:editar",
-    "atendimento:responder", "atendimento:assumir", "atendimento:configurar",
+    "atendimento:responder", "atendimento:assumir", "atendimento:supervisionar", "atendimento:configurar",
     "financeiro:cobrar", "financeiro:relatorios",
     "contratos:criar", "contratos:enviar", "contratos:cancelar",
     "fiscal:emitir", "loja:gerenciar",

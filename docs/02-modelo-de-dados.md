@@ -13,7 +13,7 @@ Valem para **todo** model salvo exceção explícita registrada aqui.
 | 1 | **IDs `cuid()`** | `id String @id @default(cuid())` em todos os models. Cuid é URL-safe, ordenável o suficiente e gerado no client (essencial para outbox transacional: o id existe antes do commit). UUID v4 descartado por índice menos amigável; autoincrement descartado por vazar cardinalidade entre tenants. |
 | 2 | **`empresaId` pervasivo** | Toda tabela de dados de tenant carrega `empresaId String` + índice. `unidadeId` entra onde o dado tem ancoragem física (agendamento, canal, cobrança, pedido, nota fiscal, provisionamento, lançamento). Exceções: models de **plataforma** (seção 10) e o catálogo global `Escopo`/`PlanoLicenca`. |
 | 3 | **Unicidade composta** | TODA unicidade é `@@unique([empresaId, ...])`. Exceções explícitas e fechadas: `Usuario.email` (global — um humano, um login, N tenants via vínculo), `Empresa.slug` (global — resolve a booking page por hostname) e models de plataforma. Qualquer outro `@unique` global em dado de tenant é bug de segurança. |
-| 4 | **Soft-delete `deletedAt`** | Obrigatório em models cujo conteúdo é **dado pessoal de titular**: `Usuario`, `Profissional`, `Cliente`, `IdentidadeCanal`, `NotaCliente`, `Conversa`, `Mensagem`, `Contrato`. Toda leitura filtra `deletedAt: null` (a extension de tenant injeta). Exclusão definitiva só via fluxo LGPD (anonimização auditada), nunca `DELETE` direto. |
+| 4 | **Soft-delete `deletedAt`** | Obrigatório em models cujo conteúdo é **dado pessoal de titular**: `Usuario`, `Profissional`, `Cliente`, `IdentidadeCanal`, `NotaCliente`, `Conversa`, `Mensagem`, `Contrato`. Toda leitura filtra `deletedAt: null` — **à mão, em cada consulta**. ⚠️ **A extension de tenancy NÃO injeta este filtro** (`packages/db/src/client.ts` só injeta `empresaId`); esta linha afirmava o contrário até 2026-08-22 e a afirmação era falsa. Exclusão definitiva só via fluxo LGPD (anonimização auditada), nunca `DELETE` direto. |
 | 5 | **Dinheiro em centavos `Int`** | Nenhum `Float/Decimal` monetário. Percentuais (split, ISS, sinal) em **basis points `Int`** (2,99% = 299) pela mesma razão. |
 | 6 | **Datas UTC** | `DateTime` sempre UTC no banco; conversão para o fuso da `Unidade` só na apresentação. `Unidade.fusoHorario` é IANA (`America/Sao_Paulo`). |
 | 7 | **Enums nomeados** | Todo campo de estado usa `enum` Prisma nomeado (`StatusAgendamento`, `EstadoConversa`...), nunca string livre. Valores em snake_case minúsculo; exceção herdada do ev-tracker: `StatusProposta` em MAIÚSCULAS (`PENDENTE/CONFIRMADA/EXPIRADA/REJEITADA`) — mantida para reuso do motor propose-confirm sem renomear estados em código provado. |
@@ -21,6 +21,14 @@ Valem para **todo** model salvo exceção explícita registrada aqui.
 | 9 | **Segredos cifrados** | Campos `*Cifrado(a)` armazenam AES-256-GCM via `packages/core/crypto`. Nunca texto puro, nunca exportados (regra inviolável 8). |
 | 10 | **PT-BR sem acentos** | Nomes de model e campo em português sem acento (`Cobranca`, `precoCentavos`); enums idem. |
 | 11 | **`prisma migrate` sempre** | Toda mudança de schema por migration versionada; as exclusion constraints (seção 3) e as policies RLS (Fase 2) vivem em **migration SQL manual** (`--create-only` + edição do `.sql`). |
+
+> ⚠️ **Estado real em 2026-08-22 — leia antes de confiar nesta seção.**
+>
+> Os cinco models de LGPD existem no schema. **O código não escreve em quatro deles.** `AccessLog`, `ConsentimentoLGPD`, `SolicitacaoLGPD` e `ConfigLgpd` têm zero escritas e zero leituras em todo o repositório; `ConfigLgpd` nunca é sequer criada no onboarding, então `retencaoMensagensDias @default(365)` é default de coluna, não comportamento. `AuditLog` tem exatamente **um** escritor (`transferirConversa`, desde hoje).
+>
+> **E `deletedAt` nunca é atribuído por ninguém.** Cerca de trinta consultas filtram `deletedAt: null` e nenhuma linha do produto jamais o define — o soft-delete é uma fachada que passa a impressão de que a exclusão está resolvida. Não há export, não há anonimização, não há cron de retenção.
+>
+> Isto não é dívida técnica comum: é obrigação legal descrita e não construída. Está registrado aqui em vez de na lista de pendências porque quem lê esta seção precisa saber que ela descreve o DESENHO.
 
 Nota de leitura dos diagramas: sintaxe Mermaid `erDiagram`; tipos simplificados (`string`, `int`, `boolean`, `datetime`, `json`); unicidades compostas indicadas em comentário do atributo ou na tabela "Unicidades e observações" de cada seção; entidades de outros contextos aparecem sem atributos (referência cruzada).
 
@@ -1078,6 +1086,7 @@ Legenda: ✓ concedido · — negado. **A restrição por unidade é ortogonal �
 | `clientes:excluir` (dispara fluxo LGPD) | ✓ | — | — | — |
 | `atendimento:responder` | ✓ | ✓ | ✓ | — |
 | `atendimento:assumir` (tirar conversa da fila) | ✓ | ✓ | ✓ | — |
+| `atendimento:supervisionar` (ver a carga do time e redistribuir conversas) | ✓ | ✓ | — | — |
 | `atendimento:configurar` (fluxos, árvores, prompts) | ✓ | ✓ | — | — |
 | `financeiro:cobrar` | ✓ | ✓ | ✓ | — |
 | `financeiro:relatorios` | ✓ | ✓ | — | — |

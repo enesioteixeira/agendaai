@@ -46,3 +46,5 @@ export {
 } from "./limites";
 
 export { mesReferencia, mesSeguinte } from "./periodo";
+
+export * from "./troca";

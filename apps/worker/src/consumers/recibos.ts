@@ -11,8 +11,31 @@ export interface ReciboBruto {
 }
 
 /**
- * Aplica um lote de recibos. Casa pelo `idExterno` — o id que o WhatsApp
- * devolveu no envio e que o outbox gravou na `Mensagem`.
+ * Aplica um lote de recibos do BAILEYS. Casa pelo `idExterno` — o id que o
+ * WhatsApp devolveu no envio e que o outbox gravou na `Mensagem`.
+ */
+export async function aplicarRecibos(
+  empresaId: string,
+  recibos: readonly ReciboBruto[],
+): Promise<void> {
+  // A tradução de código bruto → status é do BAILEYS. O canal oficial da Meta
+  // manda "sent"/"delivered"/"read" e traduz no próprio parser, então ele entra
+  // direto em `aplicarStatusDeEntrega` — o encontro com o banco, abaixo, é o
+  // mesmo para os dois.
+  const traduzidos = recibos
+    .map((r) => ({ idExterno: r.idExterno, status: statusDoRecibo(r.codigo) }))
+    .filter((r): r is { idExterno: string; status: StatusEntrega } => r.status !== null);
+
+  await aplicarStatusDeEntrega(empresaId, traduzidos);
+}
+
+export interface StatusRecebido {
+  readonly idExterno: string;
+  readonly status: StatusEntrega;
+}
+
+/**
+ * O encontro com o banco, comum a todos os canais.
  *
  * A leitura antes da escrita existe para poder comparar com o status atual: sem
  * isso um `entregue` que chega atrasado sobrescreveria um `lida` já gravado, e
@@ -20,14 +43,10 @@ export interface ReciboBruto {
  * idempotente por natureza e a corrida entre dois recibos do mesmo lote termina
  * no mesmo lugar.
  */
-export async function aplicarRecibos(
+export async function aplicarStatusDeEntrega(
   empresaId: string,
-  recibos: readonly ReciboBruto[],
+  traduzidos: readonly StatusRecebido[],
 ): Promise<void> {
-  const traduzidos = recibos
-    .map((r) => ({ idExterno: r.idExterno, status: statusDoRecibo(r.codigo) }))
-    .filter((r): r is { idExterno: string; status: StatusEntrega } => r.status !== null);
-
   if (traduzidos.length === 0) return;
 
   await runWithTenant({ empresaId }, async () => {

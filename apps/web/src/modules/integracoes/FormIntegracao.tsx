@@ -38,7 +38,9 @@ export function FormConectar() {
   const [escolhido, setEscolhido] = useState(CATALOGO[0]!);
 
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-2 border border-borda bg-superficie p-4">
+    // Sem moldura própria: vive dentro do `PainelRevelavel` da lista, que já é
+    // o cartão.
+    <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="categoria" value={escolhido.categoria} />
       <input type="hidden" name="tipo" value={escolhido.tipo} />
 

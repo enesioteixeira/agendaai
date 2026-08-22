@@ -43,7 +43,7 @@ pnpm --filter @atende/ui test
 ## Estado atual
 
 - [x] `estilos/chassi.css` — folha única (anatomia de tela, botões, chips, badges, blocos, abas, modal, toasts, estados)
-- [x] `base/` — `cn` e ícones, com o vocabulário de atendimento acrescentado (`conversa`, `agente`, `antena`, `livro`, `plugue`, `engrenagem`, `chave`)
+- [x] `base/` — `cn` e ícones, com o vocabulário de atendimento acrescentado (`conversa`, `agente`, `antena`, `livro`, `plugue`, `engrenagem`, `chave`) e os da casca (`sol`, `lua`, `sair`, `mais`, `seta`) — ícone é SVG daqui, nunca glifo de fonte (`☀`, `⏻`), que muda de desenho por máquina e some onde a fonte não tem o caractere
 - [x] `componentes/` — Botao, Badge, Chip/FiltroPilulas, BuscaLocal, Kpi, AbasInternas, Estados, Modal/Confirmar, Toast
 - [x] `formato/` e `status/` — formatadores pt-BR e vocabulário de status
 - [x] Catracas de resolução de módulo e de independência do ERP

@@ -258,6 +258,95 @@ const ICONES = {
       <path d="M3 10h18M8 3v4M16 3v4" />
     </Svg>
   ),
+  /**
+   * PAINEL — barras de altura desigual sobre uma linha de base.
+   *
+   * Não é o quadriculado genérico de "dashboard": este produto se chama MEDIDA, e a
+   * tela que ele abre mede. Barras sobre eixo dizem isso; quatro retângulos iguais
+   * diriam "grade de cartões", que é o que quase todo painel vira quando ninguém
+   * decide o que ele responde.
+   */
+  painel: (p: PropsIcone) => (
+    <Svg {...p}>
+      <path d="M3.5 20.5h17" />
+      <path d="M6.5 20.5v-6" />
+      <path d="M11 20.5V8" />
+      <path d="M15.5 20.5v-9" />
+      <path d="M20 20.5V4" />
+    </Svg>
+  ),
+  /**
+   * FLUXO — dois nós que convergem num terceiro.
+   *
+   * O traçado mostra RAMIFICAÇÃO, que é a única coisa que distingue um fluxo de uma
+   * lista. Um organograma de três caixas empilhadas seria lido como hierarquia.
+   */
+  fluxo: (p: PropsIcone) => (
+    <Svg {...p}>
+      <rect x="3" y="3" width="7" height="5" rx="1.5" />
+      <rect x="14" y="9.5" width="7" height="5" rx="1.5" />
+      <rect x="3" y="16" width="7" height="5" rx="1.5" />
+      <path d="M10 5.5h2.5a1.5 1.5 0 0 1 1.5 1.5v2.5" />
+      <path d="M10 18.5h2.5a1.5 1.5 0 0 0 1.5-1.5v-2.5" />
+    </Svg>
+  ),
+  /** PERGUNTA — o nó que espera resposta. */
+  pergunta: (p: PropsIcone) => (
+    <Svg {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.2-2.7 3.9" />
+      <path d="M12 17.2h.01" />
+    </Svg>
+  ),
+  /**
+   * PARTIDA — onde a conversa entra.
+   *
+   * Círculo fino com um triângulo dentro, e não o círculo cheio do BPMN: no
+   * canvas escuro um disco sólido lê como "selecionado", que é outra coisa.
+   */
+  partida: (p: PropsIcone) => (
+    <Svg {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M10 8.5 16 12l-6 3.5Z" />
+    </Svg>
+  ),
+  /**
+   * OS ÍCONES DA CASCA — tema, sair, criar, seguir.
+   *
+   * Existiam como glifo de texto (`☀`, `☾`, `⏻`, `→`), e glifo de texto é
+   * aposta na fonte do sistema: o `⏻` saía como caixa vazia no Windows. Em
+   * curvas, o traço é o mesmo em qualquer máquina e herda `currentColor` como
+   * todo o resto daqui.
+   */
+  sol: (p: PropsIcone) => (
+    <Svg {...p}>
+      <circle cx="12" cy="12" r="3.8" />
+      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
+    </Svg>
+  ),
+  lua: (p: PropsIcone) => (
+    <Svg {...p}>
+      <path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.3 8.3 0 1 0 10.8 10.8Z" />
+    </Svg>
+  ),
+  sair: (p: PropsIcone) => (
+    <Svg {...p}>
+      <path d="M10.5 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4.5" />
+      <path d="M15 8.5 18.5 12 15 15.5" />
+      <path d="M18.5 12H9.5" />
+    </Svg>
+  ),
+  mais: (p: PropsIcone) => (
+    <Svg {...p}>
+      <path d="M12 5.5v13M5.5 12h13" />
+    </Svg>
+  ),
+  seta: (p: PropsIcone) => (
+    <Svg {...p}>
+      <path d="M5 12h13.5" />
+      <path d="M13 6.5l5.5 5.5-5.5 5.5" />
+    </Svg>
+  ),
 } satisfies Record<string, ComponentType<PropsIcone>>
 
 export type NomeDeIcone = keyof typeof ICONES

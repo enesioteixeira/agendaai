@@ -9,12 +9,15 @@ import { fileURLToPath } from "node:url";
 
 import { Client } from "pg";
 
-import { nomeDoBanco, urlDoBancoDeTeste } from "./vitest.banco-de-teste";
+import { lerDatabaseUrl, nomeDoBanco, urlDoBancoDeTeste } from "./vitest.banco-de-teste";
 
 export default async function preparar(): Promise<void> {
   if (process.env.DATABASE_URL_TEST) return; // destino escolhido à mão vence.
 
-  const urlTeste = urlDoBancoDeTeste(process.env.DATABASE_URL);
+  // `lerDatabaseUrl` e não `process.env` direto: o vitest não carrega `.env`,
+  // e sem isso a suíte inteira de banco pulava em silêncio na máquina de quem
+  // não tinha feito `export DATABASE_URL=...` no shell.
+  const urlTeste = urlDoBancoDeTeste(lerDatabaseUrl());
   if (!urlTeste) return; // sem banco local, os e2e seguem pulados.
 
   const nome = nomeDoBanco(urlTeste);

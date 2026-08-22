@@ -1,0 +1,67 @@
+/* SOBRESCRITA DO REACT FLOW — o motor fica, a aparência dele sai.
+   A folha da biblioteca traz o que faz o canvas funcionar (posicionamento
+   absoluto, transform do viewport, hit-area das alças). O que ela também traz é
+   um visual próprio — caixa branca, borda cinza, botão azul — que não é deste
+   produto. Estas regras trocam só a aparência, nunca a mecânica. */
+
+.mensvra-canvas .react-flow__handle {
+  border-radius: 999px;
+  transition: transform 140ms cubic-bezier(0.2, 0, 0.2, 1);
+}
+/* A alça cresce ao aproximar o ponteiro: alvo de 8px é preciso demais para
+   arrastar, e aumentar o tamanho fixo deixaria o nó cheio de bolas. */
+.mensvra-canvas .react-flow__handle:hover {
+  transform: scale(1.45);
+}
+
+.mensvra-canvas .react-flow__edge-path {
+  stroke-linecap: round;
+}
+.mensvra-canvas .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--acento);
+  stroke-width: 2.5;
+}
+/* A linha que se arrasta ao criar conexão. Sem isto ela nasce preta. */
+.mensvra-canvas .react-flow__connection-path {
+  stroke: var(--acento);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.mensvra-canvas .react-flow__controls {
+  box-shadow: var(--sombra-2);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-2);
+  overflow: hidden;
+}
+.mensvra-canvas .react-flow__controls-button {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+  color: var(--texto-suave);
+}
+.mensvra-canvas .react-flow__controls-button:hover {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+.mensvra-canvas .react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+.mensvra-canvas .react-flow__minimap {
+  border-radius: var(--raio-2);
+  box-shadow: var(--sombra-2);
+}
+
+/* A marca d'água do React Flow. Fica — a licença open source pede — mas some do
+   caminho visual: canto, opacidade baixa, e volta ao normal no hover. */
+.mensvra-canvas .react-flow__attribution {
+  background: transparent;
+  opacity: 0.35;
+  font-size: 9px;
+}
+.mensvra-canvas .react-flow__attribution:hover {
+  opacity: 0.9;
+}
+.mensvra-canvas .react-flow__attribution a {
+  color: var(--texto-fraco);
+}

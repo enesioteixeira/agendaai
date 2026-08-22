@@ -68,6 +68,16 @@
   --roxo: oklch(0.5413 0.2466 293.01); /* #7c3aed */
   --roxo-fraco: color-mix(in srgb, var(--roxo) 10%, transparent);
   --ciano: oklch(0.6089 0.1109 221.72); /* #0891b2 */
+  /* O LATÃO É A SEGUNDA COR DA MARCA, e vinha faltando aqui. No material comercial
+     ele marca ONDE O DINHEIRO VAZA; no produto marca ONDE O DINHEIRO SE MOVE — nó
+     `cobrar`, pedido, cobrança, valor em risco. Mesma ideia, sinal invertido.
+
+     Aqui ele NÃO é o hex da marca. O #c98a2b original dá 2,94:1 sobre --superficie —
+     mesma reprovação que derrubou o âmbar do protótipo, e pela mesma razão (amarelo
+     claro sobre fundo claro). Descido até 4,96:1 sobre --superficie e 4,54:1 sobre
+     --fundo, mantendo o matiz. No tema escuro o hex da marca entra intacto. */
+  --latao: oklch(0.55 0.11 72); /* #996516 · 4,96:1 sobre --superficie */
+  --latao-fraco: color-mix(in srgb, var(--latao) 12%, transparent);
 
   --sucesso: oklch(0.6271 0.1699 149.21); /* #16a34a */
   --sucesso-fraco: color-mix(in srgb, var(--sucesso) 12%, transparent);
@@ -135,6 +145,10 @@
   --roxo: oklch(0.6056 0.2189 292.72); /* #8b5cf6 */
   --roxo-fraco: color-mix(in srgb, var(--roxo) 16%, transparent);
   --ciano: oklch(0.7971 0.1339 211.53); /* #22d3ee */
+  /* No escuro o latão da marca entra INTACTO: 6,00:1 sobre --superficie e 6,67:1
+     sobre --fundo (o fundo do canvas de fluxo). Nenhum ajuste necessário. */
+  --latao: oklch(0.681 0.1301 72.5); /* #c98a2b · 6,00:1 sobre --superficie */
+  --latao-fraco: color-mix(in srgb, var(--latao) 16%, transparent);
 
   --sucesso: oklch(0.7227 0.192 149.58); /* #22c55e */
   --sucesso-fraco: color-mix(in srgb, var(--sucesso) 15%, transparent);
@@ -187,10 +201,31 @@
 
   --trans: 140ms cubic-bezier(0.2, 0, 0.2, 1);
 
-  --fonte:
-    'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system,
-    'Helvetica Neue', Arial, sans-serif;
-  --fonte-mono: ui-monospace, 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+  /* AS QUATRO FACES. As variáveis `--fonte-display`, `--fonte-interface`,
+     `--fonte-dado` e `--fonte-prosa` vêm do `next/font` (ver `app/tipografia.ts`,
+     que explica o papel de cada uma). Aqui elas ganham a pilha de reserva — se a
+     fonte não chegar, o texto cai numa família próxima em métrica, não em Times.
+
+     `--fonte` continua existindo e apontando para a interface: é o nome que o
+     `chassi.css` de `@atende/ui` já lê, e renomeá-lo lá dentro seria mexer numa
+     cópia adaptada por motivo cosmético.
+
+     Os NOMES SÃO DOIS DE PROPÓSITO. O `next/font` escreve `--ff-*` numa classe
+     que vai no `<html>`; se ele escrevesse direto em `--fonte-*`, disputaria
+     especificidade com estas linhas (classe e `:root` empatam em 0-1-0, e aí
+     quem vence é a ordem do arquivo — regra frágil demais para tipografia). O
+     `--ff-*` é o que a fonte carregada ocupa; o `--fonte-*` é o que a interface
+     consome, já com a reserva do sistema atrás. */
+  --fonte-display:
+    var(--ff-display), 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --fonte-interface:
+    var(--ff-interface), 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system,
+    sans-serif;
+  --fonte-dado: var(--ff-dado), ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  --fonte-prosa: var(--ff-prosa), Georgia, 'Times New Roman', serif;
+
+  --fonte: var(--fonte-interface);
+  --fonte-mono: var(--fonte-dado);
 
   /* PALETA CATEGÓRICA DOS GRÁFICOS — a MESMA ORDEM nos dois temas, de propósito:
      a série 3 é sempre o ciano, tanto no claro quanto no escuro. Se a ordem
@@ -209,6 +244,45 @@
   --serie-6: var(--perigo);
   --serie-7: oklch(0.7253 0.1752 349.76); /* #f472b6 */
   --serie-8: oklch(0.7107 0.0351 256.79); /* #94a3b8 */
+
+  /* ────────────────────────────────────────────── FAMÍLIAS DE NÓ DO FLUXO
+     COR POR SUBSTÂNCIA, NUNCA POR ENFEITE. No canvas do construtor, a cor de um
+     nó responde a uma pergunta só: "que tipo de coisa acontece aqui?". São cinco
+     respostas possíveis, e elas não se sobrepõem.
+
+     São ALIASES, e não cores novas: apontam para tokens que já mudam com o tema,
+     então o canvas acompanha claro/escuro sem uma linha a mais. E o código do
+     editor nunca escreve `--roxo` direto — escreve `--no-ia`, que é o que ele
+     quer dizer. No dia em que a IA deixar de ser roxa, muda aqui e só aqui.
+
+     Contrastes sobre --fundo (o fundo do canvas), medidos no tema escuro:
+       determinístico 4,53:1 · ia 4,63:1 · humano 10,84:1 · dinheiro 6,67:1
+       externo 5,55:1 — todos acima do mínimo AA de 4,5:1.
+
+     A COLISÃO QUE ESTA REGRA EVITA. O latão e o `--atencao` dividem o mesmo
+     matiz (72°) no tema escuro, separados só por luminosidade. Isso é aceitável
+     porque eles NUNCA disputam o mesmo lugar: no canvas, problema de validação
+     se desenha como anel `--perigo` mais ícone no canto do nó — jamais como cor
+     de família. Nó âmbar no canvas está proibido, e é por esta razão. */
+  --no-deterministico: var(--acento); /* mensagem · pergunta · condição · ação · fim */
+  --no-ia: var(--roxo); /* agente */
+  --no-humano: var(--ciano); /* fila · handoff humano */
+  --no-dinheiro: var(--latao); /* cobrar · pedido */
+  --no-externo: var(--texto-fraco); /* webhook · ERP */
+
+  /* ─────────────────────────────────────────────── GEOMETRIA DO CANVAS
+     O passo da grade é 8px porque é o mesmo passo do resto da interface — nó
+     encaixado na grade do canvas fica alinhado com o inspetor ao lado dele.
+     A régua marca de 8 em 8 e engrossa a cada 5 (40px), que é o ritmo de mm/cm
+     do material comercial da marca. */
+  --canvas-fundo: var(--fundo);
+  --canvas-grade: color-mix(in srgb, var(--borda) 55%, transparent);
+  --canvas-regua: var(--latao);
+  --canvas-passo: 8px;
+  --canvas-passo-forte: 40px;
+  --alt-regua: 22px;
+  --no-raio: var(--raio-2);
+  --no-larg: 208px;
 }
 
 /* ==========================================================================
@@ -236,6 +310,15 @@
   --color-roxo: var(--roxo);
   --color-roxo-fraco: var(--roxo-fraco);
   --color-ciano: var(--ciano);
+  --color-latao: var(--latao);
+  --color-latao-fraco: var(--latao-fraco);
+  --color-no-deterministico: var(--no-deterministico);
+  --color-no-ia: var(--no-ia);
+  --color-no-humano: var(--no-humano);
+  --color-no-dinheiro: var(--no-dinheiro);
+  --color-no-externo: var(--no-externo);
+  --color-canvas-fundo: var(--canvas-fundo);
+  --color-canvas-grade: var(--canvas-grade);
   --color-sucesso: var(--sucesso);
   --color-sucesso-fraco: var(--sucesso-fraco);
   --color-perigo: var(--perigo);
@@ -259,6 +342,12 @@
 
   --font-sans: var(--fonte);
   --font-mono: var(--fonte-mono);
+  --font-display: var(--fonte-display);
+  --font-dado: var(--fonte-dado);
+  --font-prosa: var(--fonte-prosa);
+
+  --spacing-lateral: var(--larg-lateral);
+  --spacing-espinha: var(--larg-lateral-min);
 }
 
 html,

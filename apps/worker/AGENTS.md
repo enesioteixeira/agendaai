@@ -55,6 +55,8 @@ O monorepo usa resolução `bundler` em todo lugar (tsconfig.base), porque o `ap
 
   **Não era o binding do R2 que bloqueava.** `packages/armazenamento` é um driver S3 com `fetch` e SigV4 à mão, e o R2 tem endpoint S3 — o que faltava era credencial em variável de ambiente, não permissão de binding. Local: `S3_ENDPOINT=http://localhost:9000`, `S3_ACCESS_KEY_ID=mensvra`, `S3_SECRET_ACCESS_KEY=devlocal123`, `S3_BUCKET=mensvra-midia`. Sem elas o worker avisa uma vez e segue sem guardar mídia
 
+  A troca de plano agendada é aplicada pela fila **`trocas-de-plano`** (`consumers/trocas-de-plano.ts`, de hora em hora no minuto 5). **Sem este consumidor a tela de plano mente**: o cliente pede para descer, lê "vale a partir de 10/09", a data passa e ele segue pagando o plano caro sem nada indicar que algo ficou por fazer — pedido pendente que ninguém aplica é pior que pedido recusado, porque a recusa pelo menos aparece. Cadência de hora e não de minuto porque a data efetiva é um aniversário mensal: errar por até uma hora não muda a fatura de ninguém. `aplicarTrocasVencidas` (em `@atende/db`) é idempotente por construção, então a entrega dupla que o pg-boss já evita não seria problema mesmo se acontecesse.
+
 ## O claim do outbox — dívida paga em 2026-08-21
 
 Era assim: o claim marcava `enviada` **antes** de o conector enviar, e o enum não tinha estado intermediário. Morrer entre o claim e o envio deixava a mensagem `enviada` sem ter saído — perda silenciosa, com ✓ na tela do atendente.

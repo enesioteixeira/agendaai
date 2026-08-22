@@ -64,7 +64,7 @@ export async function ListaDeConversas({
       className="flex min-h-0 flex-col border-r border-borda bg-superficie"
     >
       <header className="flex flex-col gap-3 border-b border-borda px-4 pb-3 pt-4">
-        <h1 className="text-[19px] font-semibold tracking-tight">Inbox</h1>
+        <h1 className="font-display text-[19px] font-bold tracking-[-0.03em]">Inbox</h1>
         <FiltrosDaInbox filtros={filtros} filas={filas} />
       </header>
 

@@ -9,9 +9,16 @@
 // `describe.skipIf(!DATABASE_URL_TEST)` de cada e2e é avaliado na IMPORTAÇÃO
 // do módulo — depois disso já é tarde.
 
-import { urlDoBancoDeTeste } from "./vitest.banco-de-teste";
+import { lerDatabaseUrl, urlDoBancoDeTeste } from "./vitest.banco-de-teste";
 
 if (!process.env.DATABASE_URL_TEST) {
-  const url = urlDoBancoDeTeste(process.env.DATABASE_URL);
+  const url = urlDoBancoDeTeste(lerDatabaseUrl());
   if (url) process.env.DATABASE_URL_TEST = url;
+}
+
+// O client do Prisma lê `DATABASE_URL`. Sem esta linha, um worker que recebeu
+// `DATABASE_URL_TEST` do `.env` mas não tem `DATABASE_URL` no ambiente abriria
+// conexão com string vazia — e o e2e falharia por configuração, não por bug.
+if (!process.env.DATABASE_URL && process.env.DATABASE_URL_TEST) {
+  process.env.DATABASE_URL = process.env.DATABASE_URL_TEST;
 }

@@ -14,10 +14,12 @@
   },
   "dependencies": {
     "@atende/armazenamento": "workspace:*",
+    "@atende/canais": "workspace:*",
     "@atende/core": "workspace:*",
     "@atende/db": "workspace:*",
     "@atende/dinheiro": "workspace:*",
     "@atende/ui": "workspace:*",
+    "@xyflow/react": "^12.11.3",
     "next": "^15.4.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

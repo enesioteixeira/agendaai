@@ -15,7 +15,9 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
+import { criarConvite, aceitarConvite } from "../src/identidade/convites";
 import { cadastroInicial } from "../src/identidade/onboarding";
+import { runWithTenant } from "../src/tenancy";
 
 const url = process.env.DATABASE_URL ?? "";
 if (!/localhost|127\.0\.0\.1/.test(url)) {
@@ -79,6 +81,7 @@ const PLANOS = [
     // do Crescimento, e a API liberada porque esses clientes são os que mais
     // pedem integração. Não aparece em tabela pública.
     chave: "fundador",
+    publico: false,
     nome: "Fundador",
     precoMensalCentavos: 119_000,
     limiteUsuarios: 15,
@@ -265,14 +268,105 @@ async function semearDemonstracao(): Promise<void> {
     });
   }
 
+  const time = await semearTime(empresa.id);
   const conversas = await semearConversas(empresa.id);
 
   console.log(
     `demonstração: ${empresa.nome} — ${filas.length} filas, ${motivos.length} motivos, ` +
       `${etiquetas.length} etiquetas, ${respostas.length} respostas rápidas, ` +
-      `${conversas} conversas`,
+      `${conversas} conversas, ${time} pessoas no time`,
   );
   console.log(`entre em http://localhost:3000/login com ${EMAIL_DEMO} / ${SENHA_DEMO}`);
+}
+
+/**
+ * O TIME — e por que ele não pode faltar.
+ *
+ * A demonstração nascia com três filas e ZERO membros. As três usam
+ * distribuições diferentes (carteira, carga, rodízio), o motor que as
+ * implementa tem dezenas de testes — e não tinha para quem rotear: toda
+ * conversa ficava parada em `fila_humano`, o que faz o produto parecer quebrado
+ * justamente na tela que ele existe para vender.
+ *
+ * As pessoas entram pelo CAMINHO REAL (convidar → aceitar), como a empresa e o
+ * dono. Insert direto de `Usuario` + `VinculoUsuarioEmpresa` produziria vínculo
+ * sem as verificações do aceite e uma demonstração que não prova o fluxo de
+ * convite — que é o mesmo motivo pelo qual a empresa não é inserida na mão.
+ *
+ * ⚠️ NENHUM É "VENDEDOR". O papel `profissional` (exibido como "Vendedor" no
+ * distribuidor) tem só `agenda:ler`, `agenda:criar` e `clientes:ler` — a matriz
+ * do doc 02 §13 foi escrita antes do pivô, quando "profissional" era o
+ * cabeleireiro, que não atende por conversa. Um vendedor de distribuidora
+ * atende, e hoje não poderia. Isso é decisão de produto pendente, não algo para
+ * o seed contornar em silêncio: os atendentes daqui são "Televendas".
+ */
+async function semearTime(empresaId: string): Promise<number> {
+  const papeis = new Map(
+    (await prisma.papel.findMany({ where: { empresaId } })).map((p) => [p.nome, p.id]),
+  );
+  const unidade = await prisma.unidade.findFirstOrThrow({ where: { empresaId } });
+
+  // Nomes e carga pensados para a tela do supervisor ter o que mostrar: um
+  // gerente, três de televendas com filas diferentes, e um deles em duas filas
+  // — que é o caso que faz a soma por atendente divergir da soma por fila.
+  const pessoas = [
+    { nome: "Bruno Vieira", email: "bruno@aurora.com.br", papel: "Gerente Comercial", filas: ["Televendas", "Pós-venda", "Financeiro"] },
+    { nome: "Carla Nunes", email: "carla@aurora.com.br", papel: "Televendas", filas: ["Televendas"] },
+    { nome: "Diego Rocha", email: "diego@aurora.com.br", papel: "Televendas", filas: ["Televendas", "Pós-venda"] },
+    { nome: "Elisa Matos", email: "elisa@aurora.com.br", papel: "Televendas", filas: ["Financeiro"] },
+  ];
+
+  const filaPorNome = new Map(
+    (await prisma.fila.findMany({ where: { empresaId } })).map((f) => [f.nome, f.id]),
+  );
+
+  let criadas = 0;
+  for (const p of pessoas) {
+    const papelId = papeis.get(p.papel);
+    if (!papelId) continue;
+
+    const jaVinculado = await prisma.usuario.findUnique({ where: { email: p.email } });
+    if (!jaVinculado) {
+      // `criarConvite` lê o tenant do AsyncLocalStorage — a identidade nunca
+      // entra por parâmetro (regra inviolável 3). Este script tem client
+      // próprio e nenhum contexto, então ele abre um, como qualquer chamador
+      // de fora do painel faria.
+      const { token } = await runWithTenant({ empresaId }, () =>
+        criarConvite({ email: p.email, papelId, unidadesPermitidas: [unidade.id] }),
+      );
+      // A senha é a mesma do dono de propósito: ambiente local e descartável, e
+      // o valor de estar aqui é ninguém precisar perguntar a senha de ninguém
+      // para entrar como outro papel e conferir o que cada um enxerga.
+      const r = await aceitarConvite(token, { nome: p.nome, senha: SENHA_DEMO });
+      if (!r.ok) throw new Error(`convite de ${p.email} recusado: ${r.motivo}`);
+      criadas++;
+    }
+
+    const usuario = await prisma.usuario.findUniqueOrThrow({ where: { email: p.email } });
+    for (const nomeDaFila of p.filas) {
+      const filaId = filaPorNome.get(nomeDaFila);
+      if (!filaId) continue;
+      await prisma.membroFila.upsert({
+        where: { filaId_usuarioId: { filaId, usuarioId: usuario.id } },
+        create: { empresaId, filaId, usuarioId: usuario.id },
+        update: { ativo: true },
+      });
+    }
+  }
+
+  // A dona também atende — sem ela nas filas, a única conversa com atendente
+  // das conversas de demonstração ficaria com alguém que não é membro de fila
+  // nenhuma, e o supervisor veria uma atribuição que o roteador nunca faria.
+  const dona = await prisma.usuario.findUniqueOrThrow({ where: { email: EMAIL_DEMO } });
+  for (const filaId of filaPorNome.values()) {
+    await prisma.membroFila.upsert({
+      where: { filaId_usuarioId: { filaId, usuarioId: dona.id } },
+      create: { empresaId, filaId, usuarioId: dona.id },
+      update: { ativo: true },
+    });
+  }
+
+  return pessoas.length + 1;
 }
 
 /**

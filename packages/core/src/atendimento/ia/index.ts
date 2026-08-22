@@ -87,3 +87,4 @@ export type {
   ToolDoTurno,
   UsoDeTokens,
 } from "./tipos";
+export * from "./registry-tools";

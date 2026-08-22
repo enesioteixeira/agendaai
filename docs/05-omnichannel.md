@@ -126,6 +126,9 @@ stateDiagram-v2
     bot_arvore --> fila_humano : no handoff_humano ou palavra gatilho
     bot_ia --> fila_humano : tool chamar_humano, gatilho, 2 falhas ou sentimento negativo
     fila_humano --> humano : atendente assume no painel
+    humano --> humano : supervisor transfere para outro atendente
+    fila_humano --> humano : supervisor transfere (a conversa ganha dono)
+    humano --> fila_humano : atendente ou supervisor devolve a fila
     humano --> bot_ia : atendente devolve ao bot
     humano --> encerrada : atendente encerra
     bot_arvore --> encerrada : no fim
@@ -145,7 +148,18 @@ Nova mensagem em conversa `encerrada` **cria uma nova Conversa** (com o contexto
 | `qualquer → fila_humano` | (a) nó explícito `handoff_humano`; (b) tool `chamar_humano(motivo)`; (c) **palavra-gatilho configurável** por tenant (ex.: "atendente", "humano", "reclamação"); (d) **2 falhas consecutivas de compreensão** (árvore: 2 respostas fora das opções; IA: 2 turnos sem conseguir progredir); (e) **sentimento negativo** — classificação barata a cada turno no Gemini Flash (prompt mínimo, ~1 token de saída) | Entrada em `fila_humano` **sempre** carrega: **resumo gerado pela IA** (o que o cliente quer, o que já foi coletado, o que travou) + **transcrição completa** anexada. Handoff sem perda de contexto é requisito, não feature: o atendente nunca pergunta "como posso ajudar?" para quem já explicou tudo ao bot. |
 | `fila_humano → humano` | Atendente clica "Assumir" no painel (SSE do worker) | Conversa sai da fila, atendente vira dono. Mensagens do cliente nesse estado vão direto ao painel. |
 | `humano → bot_ia` | Atendente clica "Devolver ao bot" | O atendente registra uma nota de contexto (opcional) que entra no `contextoJson` da conversa; a IA retoma ciente do que o humano tratou. |
+| `humano → humano` | **Supervisor transfere** para outro atendente (escopo `atendimento:supervisionar`) | O dono muda; **fila e prazo não**. `prazoPrimeiraRespostaEm` e `criadoEm` são preservados de propósito: passar a conversa de mão em mão limparia o atraso, e a fila mais atrasada viraria a mais pontual bastando transferir tudo uma vez. Grava `AuditLog` ANTES da mutação (regra 5) e uma **nota de sistema** na conversa — sem ela, a conversa aparece na caixa de quem recebeu sem nenhuma explicação. O destino é validado contra os membros ativos da fila DAQUELA conversa, nunca aceito do input (regra 3). |
+| `fila_humano → humano` (por transferência) | Supervisor escolhe um destinatário para uma conversa que ainda não tem dono | Mesmas regras da linha acima. É o caso em que a distribuição automática não conseguiu escolher ninguém e o supervisor decide a dedo. |
+| `humano → fila_humano` | Atendente devolve a sua, **ou supervisor devolve a de qualquer um** | Solta o dono e a conversa volta à fila para ser redistribuída. Fila e prazo preservados pela mesma razão da transferência. Quando o canal tem agente de IA **publicado**, o destino é `bot_ia` em vez de `fila_humano` (ver linha seguinte) — devolver para um bot sem versão no ar deixaria a conversa sem ninguém. |
 | `humano → encerrada` | Atendente encerra | Dispara persistência do resumo final na timeline (seção 6) e pesquisa de satisfação quando configurada. |
+
+> **Acrescentado em 2026-08-22.** A máquina de estados não previa reatribuição:
+> não havia `humano → humano`, e a única forma documentada de trocar o dono era
+> devolver à fila e rotear de novo — dois passos, com uma janela no meio em que
+> a conversa fica sem ninguém. Na prática o produto respondia "peça para ele
+> devolver para a fila", o que obriga o supervisor a pedir por fora do sistema um
+> passo que deveria dar dentro dele. A transferência não é só função nova: ela
+> muda este contrato, e por isso a tabela mudou junto.
 
 Decisão registrada: **conversas nascem em `bot_arvore`** (fluxo padrão do canal), nunca direto na IA. A árvore é mais barata (zero tokens), mais previsível e resolve a maioria dos casos de horário marcado; a IA é a válvula de escape para linguagem livre. Tenant pode configurar árvore inicial de um único nó `handoff_ia` se quiser experiência "IA primeiro" — o mecanismo continua o mesmo.
 

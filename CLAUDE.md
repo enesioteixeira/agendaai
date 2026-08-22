@@ -11,7 +11,16 @@ SaaS **multi-tenant** de **atendimento e venda por conversa** (omnichannel: What
 
 O que está **em produção** (`atende-ai-web.atende-ai.workers.dev`) é o código da `main`: tenancy fail-closed, identidade/RBAC/convites e a agenda completa. É o produto anterior ao pivô.
 
-O que está **construído e não publicado** vive na branch `mensvra`: a inbox operacional inteira (filas com quatro distribuições, prazo de primeira resposta, transferência, etiquetas, motivos de encerramento, notas, respostas rápidas), o motor de IA com guardas e medição de consumo, os agentes por tenant, e o pacote de integrações. Não foi publicado porque **o banco hospedado ainda não recebeu as migrations** e o build do Workers Builds não roda `migrate deploy`. A ordem é migration → conferir → código.
+O que está **construído e não publicado** vive na branch `mensvra`: a inbox operacional inteira (filas com quatro distribuições, prazo de primeira resposta, transferência entre atendentes com trilha, etiquetas, motivos de encerramento, notas, respostas rápidas), a supervisão (carga do time e semáforo de filas), o construtor visual de fluxo ligado ao banco, a tela de plano e consumo, o motor de IA com guardas e medição de consumo, os agentes por tenant, e o pacote de integrações. Não foi publicado porque **o banco hospedado ainda não recebeu as migrations** e o build do Workers Builds não roda `migrate deploy`. A ordem é migration → conferir → código.
+
+> **Nota de 2026-08-22 — esta linha já mentiu.** Até hoje ela dizia que a branch
+> entregava "transferência", e não entregava: não havia função, action nem botão
+> em lugar nenhum do repositório, e o caminho oficial era uma frase de erro
+> pedindo ao colega que devolvesse a conversa à fila. A transferência foi
+> construída agora (`transferirConversa` em `@atende/db`, escopo
+> `atendimento:supervisionar`, e2e em `supervisao.e2e.test.ts`). Planejar em cima
+> de uma linha de status é planejar em cima do que ela afirma — por isso a
+> correção fica registrada em vez de apagada.
 
 Estágio corrente pela régua da empresa: **E1 — cobrável e vendável** (`instant-empresa/09-plano/estagios.md`). Divergências de implementação vs. desenho: `docs/11-adaptacoes-implementacao.md`. Antes de editar um módulo, leia o `AGENTS.md` dele.
 

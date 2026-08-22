@@ -11,7 +11,7 @@ import { cn } from "@atende/ui";
  * NÃO é o `AbasInternas` do chassi: aquele troca de painel na mesma página e
  * guarda a aba em estado. Aqui cada aba é uma ROTA — o link é compartilhável, o
  * voltar do navegador funciona e cada tela carrega só o seu dado. O componente é
- * de cliente por um motivo só, o mesmo do `NavLateral`: marcar a aba ativa exige
+ * de cliente por um motivo só, o mesmo da `Espinha`: marcar a aba ativa exige
  * a rota corrente, e `usePathname` é hook.
  */
 

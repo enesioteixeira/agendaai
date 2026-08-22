@@ -41,6 +41,30 @@ describe("papéis padrão por vertical", () => {
     expect(p).not.toContain("agenda:configurar");
   });
 
+  // SUPERVISÃO — quem pode mexer no trabalho dos OUTROS.
+  //
+  // Até aqui o catálogo tinha três escopos de atendimento e nenhum significava
+  // "agir sobre a conversa de outra pessoa". A consequência prática era pior que
+  // a falta: `devolverConversaAction` exigia só `atendimento:responder` e não
+  // conferia dono, então QUALQUER atendente podia tirar a conversa da mão do
+  // colega por um POST — a tela escondia o botão, o endpoint não.
+  it("supervisionar é do gerente e do administrador, não de quem atende", () => {
+    expect(ESCOPOS_POR_PAPEL.administrador).toContain("atendimento:supervisionar");
+    expect(ESCOPOS_POR_PAPEL.gerente_unidade).toContain("atendimento:supervisionar");
+    expect(ESCOPOS_POR_PAPEL.recepcionista).not.toContain("atendimento:supervisionar");
+    expect(ESCOPOS_POR_PAPEL.profissional).not.toContain("atendimento:supervisionar");
+  });
+
+  // Supervisionar não substitui atender: quem redistribui a fila precisa poder
+  // entrar na conversa para entender o que está acontecendo antes de mover.
+  it("quem supervisiona também responde e assume", () => {
+    for (const papel of ["administrador", "gerente_unidade"] as const) {
+      const e = ESCOPOS_POR_PAPEL[papel];
+      expect(e, papel).toContain("atendimento:responder");
+      expect(e, papel).toContain("atendimento:assumir");
+    }
+  });
+
   it("só admin exclui cliente (fluxo LGPD) e configura empresa", () => {
     expect(ESCOPOS_POR_PAPEL.administrador).toContain("clientes:excluir");
     expect(ESCOPOS_POR_PAPEL.gerente_unidade).not.toContain("clientes:excluir");

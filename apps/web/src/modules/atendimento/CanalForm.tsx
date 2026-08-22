@@ -15,10 +15,9 @@ export function CanalForm() {
   );
 
   return (
-    <form
-      action={action}
-      className="flex flex-col gap-3 rounded-2 border border-borda bg-superficie p-4 sm:flex-row sm:items-end"
-    >
+    // Sem moldura própria: vive dentro do `PainelRevelavel` da lista, que já é
+    // o cartão.
+    <form action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <Campo
         rotulo="Nome do canal"
         dica="Só para você identificar — o cliente não vê."

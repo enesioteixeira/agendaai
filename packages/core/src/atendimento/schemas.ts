@@ -41,6 +41,33 @@ export const midiaInboundSchema = z.object({
   nomeArquivo: z.string().optional(),
 });
 
+/**
+ * De onde o lead veio, quando o canal sabe dizer.
+ *
+ * Só o canal OFICIAL sabe: quando alguém clica num anúncio Click-to-WhatsApp, a
+ * Meta anexa um objeto `referral` à primeira mensagem, com o identificador do
+ * clique e o do anúncio. Pelo Baileys essa informação não existe — o que chega
+ * é uma mensagem como qualquer outra.
+ *
+ * É por isso que "saber qual campanha traz o cliente que fica" depende do canal
+ * oficial, e não é uma escolha de implementação: é o que o provedor entrega.
+ *
+ * Tudo opcional porque a Meta varia o que manda conforme o tipo de anúncio, e
+ * um campo a menos não pode descartar a atribuição inteira.
+ */
+export const origemDoLeadSchema = z.object({
+  /** `source_type` da Meta: "ad", "post"… Livre porque eles acrescentam valores. */
+  fonte: z.string().optional(),
+  /** `ctwa_clid` — o identificador do clique, exigido pela API de Conversões. */
+  cliqueId: z.string().optional(),
+  /** `source_id` — o anúncio ou publicação. */
+  anuncioId: z.string().optional(),
+  /** `source_url` — onde o anúncio estava. */
+  url: z.string().optional(),
+  /** `headline` — o título do anúncio, que é o que o humano reconhece. */
+  titulo: z.string().optional(),
+});
+
 // Inbound normalizada: o que o conector entrega aos motores. empresaId/canalId
 // vêm do REGISTRO do canal (rota do webhook / dono do socket), nunca do
 // payload (regra inviolável 3).
@@ -54,6 +81,10 @@ export const mensagemInboundSchema = z.object({
   tipo: tipoMensagemCanonicaSchema,
   texto: z.string().optional(),
   midia: z.array(midiaInboundSchema).default([]),
+  /// Presente só na PRIMEIRA mensagem de quem veio de anúncio, e só no canal
+  /// oficial. A persistência e a atribuição são do estágio seguinte; aqui ela é
+  /// capturada porque é o único momento em que o dado existe.
+  origem: origemDoLeadSchema.optional(),
   idExterno: z.string().min(1), // dedup @@unique([empresaId, canalId, idExterno])
   respostaA: z.string().optional(),
   timestamp: z.coerce.date(),
@@ -95,6 +126,7 @@ export const jobEnviarSchema = z.object({
 export type TipoCanalCanonico = z.infer<typeof tipoCanalSchema>;
 export type TipoIdentidadeExterna = z.infer<typeof tipoIdentidadeExternaSchema>;
 export type MidiaInbound = z.infer<typeof midiaInboundSchema>;
+export type OrigemDoLead = z.infer<typeof origemDoLeadSchema>;
 export type MensagemInboundNormalizada = z.infer<typeof mensagemInboundSchema>;
 export type BotaoOutbound = z.infer<typeof botaoOutboundSchema>;
 export type MensagemOutbound = z.infer<typeof mensagemOutboundSchema>;

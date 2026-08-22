@@ -32,7 +32,12 @@ async function enviarUma(m: {
     // Claim atômico: só um worker ganha a mensagem. O carimbo da reserva sai
     // junto, na mesma escrita — reserva sem carimbo é órfã que ninguém acha.
     const claim = await prisma.mensagem.updateMany({
-      where: { id: m.id, statusEntrega: "pendente" },
+      // `deletedAt: null` no claim, e não numa checagem antes: a anonimização
+      // pode acontecer entre a leitura da fila e este instante, e o que estava
+      // pendente sairia mesmo assim — mandando ao cliente uma mensagem que o
+      // produto acabou de se comprometer a apagar. Perder o claim é o
+      // comportamento certo aqui.
+      where: { id: m.id, statusEntrega: "pendente", deletedAt: null },
       data: { statusEntrega: "enviando", envioReservadoEm: new Date() },
     });
     if (claim.count === 0) return;

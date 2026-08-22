@@ -6,8 +6,15 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { temEscopo, crypto as cryptoCore, type SessaoPayload } from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
+import {
+  assumeAoResponder,
+  podeDevolverParaFila,
+  podeResponder,
+  temEscopo,
+  crypto as cryptoCore,
+  type SessaoPayload,
+} from "@atende/core";
+import { prisma, runWithTenant, transferirConversa } from "@atende/db";
 import { lerSessao } from "@/lib/sessao";
 
 const { cifrarSegredo } = cryptoCore;
@@ -89,9 +96,20 @@ export async function assumirConversaAction(
  * cliente — o turno não é disparado agora, e é isso que se quer: devolver não é
  * responder.
  *
- * O claim é condicionado a `estado: "humano"`: se a conversa já mudou (outro
- * atendente, encerramento), o `updateMany` casa zero linhas e a ação recusa em
- * vez de sobrescrever o que aconteceu no meio.
+ * O claim é condicionado a `estado: "humano"` **e ao dono**: se a conversa já
+ * mudou (outro atendente, encerramento), o `updateMany` casa zero linhas e a
+ * ação recusa em vez de sobrescrever o que aconteceu no meio.
+ *
+ * QUEM PODE DEVOLVER: o dono, ou quem tem `atendimento:supervisionar`.
+ *
+ * Esta linha era um buraco. A ação exigia só `atendimento:responder` e o claim
+ * filtrava apenas por `estado: "humano"` — nada conferia de quem era a conversa.
+ * A tela escondia o botão para quem não é o dono (`souOAtendente` na
+ * `BarraDaConversa`), mas `"use server"` publica cada export como ENDPOINT: um
+ * POST montado à mão tirava a conversa da mão de qualquer colega, e o produto
+ * não tinha como saber que isso aconteceu. É exatamente o raciocínio que o
+ * comentário de "encerrar" registra vinte linhas acima, aplicado tarde demais
+ * aqui.
  */
 export async function devolverConversaAction(
   _prev: EstadoAtendimento,
@@ -99,15 +117,32 @@ export async function devolverConversaAction(
 ): Promise<EstadoAtendimento> {
   return comoEstado(async () => {
     const sessao = await exigir("atendimento:responder");
+    const supervisiona = temEscopo(sessao, "atendimento:supervisionar");
     const conversaId = String(formData.get("id") ?? "");
     await runWithTenant(contexto(sessao), async () => {
       const conversa = await prisma.conversa.findUnique({
         where: { id: conversaId },
-        select: { canal: { select: { agentePadraoId: true } } },
+        select: {
+          estado: true,
+          atendenteUsuarioId: true,
+          canal: { select: { agentePadraoId: true } },
+        },
       });
+      if (!conversa) throw new Error("Conversa não encontrada.");
+
+      // A DECISÃO vem do núcleo, testada, e é a mesma que a tela consulta para
+      // decidir se mostra o botão. O `where` abaixo repete a condição por outro
+      // motivo — atomicidade —, não por desconfiança desta linha.
+      if (!podeDevolverParaFila(conversa, { usuarioId: sessao.usuarioId, supervisiona })) {
+        throw new Error(
+          conversa.estado !== "humano"
+            ? "Esta conversa não está em atendimento."
+            : "Esta conversa está com outro atendente — só o dono ou um supervisor devolve.",
+        );
+      }
 
       let destino: "bot_ia" | "fila_humano" = "fila_humano";
-      const agenteId = conversa?.canal.agentePadraoId;
+      const agenteId = conversa.canal.agentePadraoId;
       if (agenteId) {
         // Exige versão PUBLICADA, não só o vínculo: um agente sem versão no ar
         // não tem persona, e a conversa voltaria para um bot que não responde.
@@ -119,13 +154,76 @@ export async function devolverConversaAction(
       }
 
       const devolvida = await prisma.conversa.updateMany({
-        where: { id: conversaId, estado: "humano" },
+        // A propriedade entra no WHERE e não num `if` antes: um `if` deixaria a
+        // janela entre a checagem e a escrita, e é exatamente nessa janela que
+        // dois cliques simultâneos se atropelam. Quem DECIDE quem pode é
+        // `podeDevolverParaFila` (núcleo, com teste); o `where` é o que torna a
+        // decisão atômica.
+        where: {
+          id: conversaId,
+          estado: "humano",
+          ...(supervisiona ? {} : { atendenteUsuarioId: sessao.usuarioId }),
+        },
         data: { estado: destino, atendenteUsuarioId: null },
       });
-      if (devolvida.count === 0) throw new Error("Esta conversa não está em atendimento.");
+      // Chegar aqui com zero linhas significa que a conversa mudou ENTRE a
+      // decisão e a escrita — o caso que o `if` acima não cobre e o `where`
+      // cobre.
+      if (devolvida.count === 0) {
+        throw new Error("A conversa mudou enquanto você decidia — abra de novo e confira.");
+      }
     });
     revalidatePath("/inbox");
     revalidatePath(`/inbox/${conversaId}`);
+  });
+}
+
+/**
+ * TRANSFERE a conversa para outro atendente.
+ *
+ * A ação que faltava. Até aqui o produto respondia a "esta conversa está com
+ * quem não pode atendê-la agora" com uma frase de erro — literalmente, em
+ * `filas.ts`: "peça para ele devolver para a fila". Isso obriga o supervisor a
+ * pedir por fora do sistema um passo que ele deveria poder dar dentro dele, e
+ * deixa a conversa parada enquanto o pedido não chega.
+ *
+ * Exige `atendimento:supervisionar`, e não `responder`: mover o trabalho de
+ * outra pessoa é a definição do escopo. A regra, a validação do destino e a
+ * trilha moram em `transferirConversa` (`@atende/db`), com e2e em cima — aqui
+ * ficam sessão, escopo e borda.
+ */
+const transferirSchema = z.object({
+  conversaId: z.string().min(1),
+  paraUsuarioId: z.string().min(1),
+  // Curto de propósito: é a linha que o colega vai ler na conversa, não um
+  // relatório. Opcional porque exigir justificativa para toda transferência
+  // ensina a escrever "ok" e esvazia o campo.
+  motivo: z.string().trim().max(140).optional(),
+});
+
+export async function transferirConversaAction(
+  _prev: EstadoAtendimento,
+  formData: FormData,
+): Promise<EstadoAtendimento> {
+  return comoEstado(async () => {
+    const sessao = await exigir("atendimento:supervisionar");
+    const p = transferirSchema.safeParse({
+      conversaId: formData.get("conversaId"),
+      paraUsuarioId: formData.get("paraUsuarioId"),
+      motivo: formData.get("motivo") || undefined,
+    });
+    if (!p.success) throw new Error("Escolha para quem transferir.");
+
+    await runWithTenant(contexto(sessao), () =>
+      transferirConversa({
+        conversaId: p.data.conversaId,
+        paraUsuarioId: p.data.paraUsuarioId,
+        ...(p.data.motivo ? { motivo: p.data.motivo } : {}),
+      }),
+    );
+
+    revalidatePath("/inbox");
+    revalidatePath(`/inbox/${p.data.conversaId}`);
   });
 }
 
@@ -177,8 +275,33 @@ export async function responderConversaAction(
       if (!conversa || conversa.deletedAt) throw new Error("Conversa não encontrada.");
       if (conversa.estado === "encerrada") throw new Error("Conversa encerrada.");
 
+      // RESPONDER TAMBÉM ASSUME — mas só o que está livre.
+      //
+      // Aqui havia um `update` incondicional que gravava
+      // `atendenteUsuarioId: sessao.usuarioId` sempre que o estado fosse
+      // `fila_humano`. O problema é que `fila_humano` NÃO significa "sem dono":
+      // `rotearConversa` grava o atendente escolhido pela distribuição SEM tocar
+      // no estado (decisão 4, documentada em filas.ts). Ou seja, a conversa que
+      // a distribuição por CARTEIRA reservou para o vendedor do cliente ficava
+      // em `fila_humano` já com dono — e o primeiro colega que digitasse levava
+      // a conta, em silêncio, derrubando a própria razão de existir da carteira.
+      //
+      // Agora o dono só muda quando não havia dono, e a checagem entra no WHERE
+      // do `updateMany` (claim condicional), não num `if` antes da transação.
+      const quem = {
+        usuarioId: sessao.usuarioId,
+        supervisiona: temEscopo(sessao, "atendimento:supervisionar"),
+      };
+      if (!podeResponder(conversa, quem)) {
+        throw new Error(
+          conversa.atendenteUsuarioId
+            ? "Esta conversa está reservada para outro atendente — peça a transferência a um supervisor."
+            : "Você não pode responder nesta conversa.",
+        );
+      }
+      const assumeAgora = assumeAoResponder(conversa, quem);
+
       // OUTBOX: a mensagem nasce `pendente`; o worker envia e atualiza o status.
-      // Se a conversa ainda está na fila, responder também a assume.
       await prisma.$transaction([
         prisma.mensagem.create({
           data: {
@@ -191,12 +314,16 @@ export async function responderConversaAction(
             statusEntrega: "pendente",
           } as never,
         }),
-        prisma.conversa.update({
-          where: { id: conversa.id },
-          data:
-            conversa.estado === "fila_humano"
-              ? { estado: "humano", atendenteUsuarioId: sessao.usuarioId }
-              : { estado: conversa.estado }, // toque p/ atualizadoEm
+        prisma.conversa.updateMany({
+          // `updateMany` e não `update`: só ele aceita condição além do id, e é
+          // a condição que arbitra a corrida entre dois atendentes respondendo
+          // a mesma conversa da fila no mesmo segundo.
+          where: assumeAgora
+            ? { id: conversa.id, estado: "fila_humano", atendenteUsuarioId: null }
+            : { id: conversa.id },
+          data: assumeAgora
+            ? { estado: "humano", atendenteUsuarioId: sessao.usuarioId }
+            : { estado: conversa.estado }, // toque p/ atualizadoEm
         }),
       ]);
     });

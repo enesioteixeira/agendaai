@@ -44,7 +44,9 @@ pnpm --filter @atende/db typecheck
 
 ## ⚠️ A suíte deste pacote passa por vacuidade se você deixar
 
-Os 7 arquivos de teste abrem com `describe.skipIf(!DATABASE_URL_TEST)`. Sem a variável, `pnpm test` reporta **verde tendo pulado 100% da camada de banco** — incluindo `isolamento.test.ts`, que é a prova da regra inviolável 1. Teste ausente é visível; teste pulado parece cobertura.
+Os 13 arquivos de teste abrem com `describe.skipIf(!DATABASE_URL_TEST)`. Sem a variável, `pnpm test` reporta **verde tendo pulado 100% da camada de banco** — incluindo `isolamento.test.ts`, que é a prova da regra inviolável 1. Teste ausente é visível; teste pulado parece cobertura.
+
+**Isto ACONTECEU, e o conserto está em `vitest.banco-de-teste.ts`.** O vitest, diferente do CLI do Prisma, não lê `.env`. Quem rodava `pnpm test` sem `export DATABASE_URL=...` no shell via a suíte fechar verde com os 13 arquivos pulados — e este documento afirmava, logo abaixo, que os comandos "funcionam sem prefixo", o que valia para `prisma migrate` e não valia para o teste. `lerDatabaseUrl()` fecha o elo: ambiente primeiro, `.env` deste package depois. O `exigencia.test.ts` continua cobrindo a máquina que não tem banco nenhum.
 
 **Antes de mexer em `client.ts`, `tenancy.ts` ou no schema:**
 
@@ -64,7 +66,21 @@ DATABASE_URL="postgresql://mensvra:devlocal@localhost:55432/mensvra_channel" pnp
 
 A porta é 55432 de propósito, para não colidir com um Postgres de sistema em 5432. **O `.env` deste package aponta para o banco local**, então os comandos acima funcionam sem prefixo — a URL do Neon ficou guardada em `.env.neon`, fora do git, para quando alguém decidir apontar para lá de propósito. De qualquer forma, `prisma migrate status` imprime o host: confira antes de rodar qualquer coisa que escreva.
 
-## ⚠️ Migration pendente de aplicação no Neon
+## ⚠️ Migrations pendentes de aplicação no Neon
+
+**Nenhuma migration desta branch foi aplicada no banco hospedado.** A lista, em ordem — e a ordem importa, porque `plano_publico` e `supervisao` dependem de tabelas criadas antes delas:
+
+| Migration | O que faz | Risco de subir código antes |
+|---|---|---|
+| `20260817210000_icp_distribuidor` | vertical do ICP + PJ e carteira no `Cliente` | quebra cadastro e leitura de clientes |
+| `20260822154333_construtor_de_fluxo` | 4 models do construtor visual | `/fluxos` responde 500 |
+| `20260822164207_troca_de_plano` | model `TrocaDePlano` + enum | `/configuracoes/plano` responde 500 |
+| `20260822165833_plano_publico` | `PlanoLicenca.publico` | o plano negociado aparece na vitrine de todos os tenants |
+| `20260822173924_supervisao` | índice de carga + **escopo `atendimento:supervisionar` no catálogo global + backfill de `PapelEscopo`** | a supervisão some da tela e `transferirConversa` recusa tudo (FK do escopo) |
+
+⚠️ **`supervisao` é a única com migration de DADOS.** Ela insere o escopo no catálogo `Escopo` (global) e faz o backfill em `PapelEscopo` para os tenants que já existem. Sem ela, o escopo existe no código e não no banco. E como escopos viajam **congelados no JWT de 7 dias**, mesmo depois de aplicada ninguém ganha supervisão até sair e entrar de novo — o "refresh forçado por versão de vínculo" prometido no doc 02 ainda não existe.
+
+### Detalhe da primeira
 
 `20260817210000_icp_distribuidor` está **no repositório e aplicada só no banco local**. O build do Workers Builds **não roda `migrate deploy`**, então subir o código que depende dela antes de aplicá-la quebra o cadastro e a leitura de clientes em produção.
 
@@ -85,6 +101,9 @@ O que ela faz, e por que o SQL é manual:
 - [x] **Bloco 2 (schema)**: domínio `agenda` completo (doc 02 §3), `Cliente` mínimo (§4) e os **5 models LGPD** (§11 — devidos desde o Bloco 0). Migration `agenda_clientes_lgpd` com SQL manual: `btree_gist` + 2 exclusion constraints anti-sobreposição (profissional e recurso, predicado por status) + índice parcial de busca de clientes. E2E `src/agenda/agenda.e2e.test.ts`: isolamento da cadeia, corrida de double-booking (23P01 do banco) e encaixe `[)` — passando contra o Neon real.
 - [x] **B4 (booking)**: `src/agenda/booking.ts` — `catalogoBooking`/`slotsBooking`/`criarAgendamentoBooking`, todos partindo de `resolverEmpresaPorSlug` e rodando sob `runWithTenant`. E2E `booking.e2e.test.ts` (isolamento entre slugs, fluxo completo com dedup de cliente provisório, corrida 23P01) contra o Neon real.
 - [x] **Bloco 3.1 (schema)**: clientes completo (`IdentidadeCanal` — pivô do inbound com `@@unique([empresaId, tipo, valor])` —, `NotaCliente`, `Tag`, `TagCliente`) e atendimento (`Canal`, `Conversa` com máquina de estados, `Mensagem` com dedup `@@unique([empresaId, canalId, idExterno])` e índice `(conversaId, criadoEm)` sem prefixo de tenant [exceção deliberada doc 02 §14.1], `AuthStateBaileys`). Migration `atendimento_clientes_completo` + índice parcial SQL manual do arquivamento. `Conversa.fluxoVersaoId`/`noAtualId` são Strings puras até o Bloco 4 criar as tabelas de fluxo. E2E `src/atendimento/atendimento.e2e.test.ts` (isolamento da cadeia, dedup de webhook, identidade por tenant).
+- [x] **Supervisão (`src/atendimento/supervisao.ts`)**: `cargaDoTime`, `esperaPorFila`, `destinosDeTransferencia`, `transferirConversa`. Arquivo separado de `filas.ts` porque a natureza é outra — tudo em `filas.ts` é alguém agindo sobre a PRÓPRIA fila; aqui é um terceiro mexendo no que já está na mão de alguém, e um bug não atrapalha quem clicou, atrapalha quem nem estava na tela. **Invariantes da transferência**: o relógio do cliente não zera (`prazoPrimeiraRespostaEm` e `criadoEm` intocados — senão a fila mais atrasada vira a mais pontual bastando transferir tudo uma vez), a fila não muda, o destino é validado contra os membros ativos da fila DAQUELA conversa (regra 3), e a auditoria vem ANTES da mutação (regra 5). Migration `supervisao`: índice `(empresaId, atendenteUsuarioId, estado)` + INSERT do escopo no catálogo global + **backfill por critério, não por nome** — ganha supervisão quem já tem `atendimento:configurar`, porque papéis são renomeáveis por tenant e casar por nome erraria em toda empresa que renomeou. E2E `supervisao.e2e.test.ts`.
+- [x] **Construtor de fluxo (`src/atendimento/fluxo.ts`)**: `listarFluxos`, `carregarVersao`, `gravarGrafo`, `criarFluxo`, `publicarVersao`. Ele existe para que a tradução **chave↔id** aconteça UMA vez: o banco liga aresta por `id` de nó, o domínio fala por `chave`, e é o único ponto do construtor onde um erro não quebra nada — grava, lê, e desenha um fluxo torto que só aparece quando um cliente real percorre o caminho errado. `gravarGrafo` substitui o desenho inteiro numa transação (merge incremental teria de reconciliar nó removido com aresta pendurada) e **recusa versão publicada**. `publicarVersao` congela e copia em profundidade para o rascunho seguinte, refazendo a tradução contra os nós NOVOS. E2E `fluxo.e2e.test.ts`: ida-e-volta, ordem das arestas (é ela que decide o roteamento), independência entre publicada e rascunho, e isolamento.
+- [x] **Plano e consumo (`src/plataforma/planos.ts`)**: `catalogoDePlanos`, `resumoDoPlano`, `solicitarTrocaDePlano`, `cancelarTrocaPendente`, `aplicarTrocasVencidas`. Migration `troca_de_plano` (model `TrocaDePlano` — histórico de trocas, com `solicitadaPorUsuarioId` como String pura pela mesma razão do `DpaAceite`: trilha de dinheiro não some em cascade). **O catálogo é lido com `prismaSemTenant`** e `PlanoLicenca` continua FORA de `MODELS_GLOBAIS` de propósito: pô-la na allowlist abriria a escrita, e mudar preço de todos os tenants não é assunto de tenant. `aplicarTrocasVencidas` é job de plataforma (varre todos os tenants), idempotente por construção — a condição de status vai dentro do `updateMany`, então duas passadas do cron não aplicam a mesma troca duas vezes. E2E `planos.e2e.test.ts`, com o caso que mais importa: **descer NÃO muda a assinatura hoje**.
 - [x] **Fase C (schema)**: `PropostaAcao` (+ **unique parcial `PENDENTE`**), `ResumoConversa`, `FeedbackIA` e os enums `TipoProposta`/`StatusProposta`/`TipoResumo`/`OrigemFeedback`. Migration `20260816210000_motor_ia_propose_confirm` — **escrita à mão** (não havia banco de sombra para `migrate diff`) e **AINDA NÃO APLICADA**: ver o aviso abaixo
 - [ ] `FluxoArvore`/`VersaoFluxo` (árvore de decisão); `AgenteIA`/`VersaoAgente`/`BaseConhecimento`/`Chunk` + pgvector (Fase D); `financeiro` (Fase F); superfície LGPD self-service (Bloco 6)
 

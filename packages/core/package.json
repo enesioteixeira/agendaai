@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./fluxo": "./src/atendimento/fluxo/index.ts",
+    "./registry": "./src/atendimento/ia/registry-tools.ts",
     "./*": "./src/*"
   },
   "scripts": {

@@ -1,21 +1,20 @@
 import { notFound, redirect } from "next/navigation";
 
-import { situacaoDoPrazo, temEscopo } from "@atende/core";
 import {
-  listarEtiquetas,
-  listarFilas,
-  listarMotivosEncerramento,
-  listarNotasDaConversa,
-  listarRespostasRapidas,
-  prisma,
-  runWithTenant,
-} from "@atende/db";
+  podeDevolverParaFila,
+  podeResponder as podeResponderNaConversa,
+  situacaoDoPrazo,
+  temEscopo,
+} from "@atende/core";
+import { destinosDeTransferencia, listarEtiquetas, listarFilas, listarMotivosEncerramento, listarNotasDaConversa, listarRespostasRapidas, prisma, runWithTenant } from "@atende/db";
 import { EstadoVazio } from "@atende/ui";
 
 import { PulsoDaInbox } from "@/modules/inbox/PulsoDaInbox";
 import { BarraDaConversa } from "@/modules/inbox/BarraDaConversa";
 import { Composer } from "@/modules/inbox/Composer";
 import { ListaDeConversas } from "@/modules/inbox/ListaDeConversas";
+import { ContatoEmGaveta } from "@/modules/inbox/ContatoEmGaveta";
+import { TransferirConversa } from "@/modules/inbox/TransferirConversa";
 import { PainelDoContato } from "@/modules/inbox/PainelDoContato";
 import { Timeline } from "@/modules/inbox/Timeline";
 import { comFiltros, lerFiltros } from "@/modules/inbox/filtros";
@@ -72,6 +71,12 @@ export default async function ConversaDaInboxPage({
         // longa que isso pede paginação para trás, não uma página de 3 mil
         // bolhas que trava o navegador.
         mensagens: {
+          // `deletedAt: null` NÃO é injetado pela extension de tenancy — ela só
+          // injeta `empresaId`. Cada leitura de dado de titular escreve o
+          // filtro à mão, e esta esquecia: depois que a anonimização passou a
+          // existir, a timeline continuaria exibindo o conteúdo que o titular
+          // pediu para apagar.
+          where: { deletedAt: null },
           orderBy: { criadoEm: "asc" },
           take: 500,
           include: { autor: { select: { nome: true } } },
@@ -88,19 +93,24 @@ export default async function ConversaDaInboxPage({
     // respostas rápidas dependem da FILA dela (`listarRespostasRapidas` devolve
     // as da fila mais as gerais), e é por isso que este bloco não pode entrar no
     // mesmo `Promise.all` da conversa.
-    const [notas, motivos, catalogoDeEtiquetas, respostas, filas] = await Promise.all([
+    const [notas, motivos, catalogoDeEtiquetas, respostas, filas, destinos] = await Promise.all([
       listarNotasDaConversa(conversa.id),
       listarMotivosEncerramento(),
       listarEtiquetas(),
       listarRespostasRapidas(conversa.filaId),
       listarFilas(),
+      // Vazio para quem não supervisiona: a lista de para-quem-mover não é
+      // informação de atendente, e a consulta nem chega a rodar.
+      temEscopo(sessao, "atendimento:supervisionar")
+        ? destinosDeTransferencia(conversa.id)
+        : Promise.resolve([]),
     ]);
 
-    return { conversa, notas, motivos, catalogoDeEtiquetas, respostas, filas };
+    return { conversa, notas, motivos, catalogoDeEtiquetas, respostas, filas, destinos };
   });
 
   if (!dados) notFound();
-  const { conversa, notas, motivos, catalogoDeEtiquetas, respostas, filas } = dados;
+  const { conversa, notas, motivos, catalogoDeEtiquetas, respostas, filas, destinos } = dados;
   const filtros = lerFiltros(query, filas);
 
   const encerrada = conversa.estado === "encerrada";
@@ -110,8 +120,18 @@ export default async function ConversaDaInboxPage({
   // outro atendente ou já encerrada. NOTA INTERNA não passa por esta porta: o
   // composer sempre a oferece, porque nota nenhuma chega ao cliente e anotar o
   // que aconteceu depois do encerramento é quando ela mais vale.
-  const podeResponder =
-    !encerrada && (conversa.estado === "fila_humano" || souOAtendente);
+  //
+  // A REGRA VEM DO NÚCLEO, e é a MESMA que a server action consulta. Enquanto
+  // ela estava escrita aqui e lá separadamente, as duas divergiram — a tela
+  // escondia o botão de devolver e o endpoint aceitava o POST de qualquer
+  // colega. Uma tela que decide sozinha quem pode agir é uma segunda opinião
+  // sobre autorização, e a segunda opinião é sempre a que vaza.
+  const quemAge = {
+    usuarioId: sessao.usuarioId,
+    supervisiona: temEscopo(sessao, "atendimento:supervisionar"),
+  };
+  const podeResponder = podeResponderNaConversa(conversa, quemAge);
+  const podeDevolver = podeDevolverParaFila(conversa, quemAge);
 
   // A situação do prazo é do NÚCLEO, com o mesmo instante de referência que a
   // lista usa. Um `if` de "está atrasada?" nesta página seria uma segunda
@@ -165,9 +185,15 @@ export default async function ConversaDaInboxPage({
             fila: conversa.fila,
             situacaoPrazo,
             prazoPrimeiraRespostaEm: conversa.prazoPrimeiraRespostaEm,
+            criadoEm: conversa.criadoEm,
+            primeiraRespostaEm: conversa.primeiraRespostaEm,
           }}
+          // O instante nasce AQUI, no server component que já é dinâmico, e
+          // desce como valor. Calculado dentro da barra, o servidor e a
+          // hidratação produziriam números diferentes para a mesma espera.
+          agora={new Date()}
           podeAssumir={temEscopo(sessao, "atendimento:assumir")}
-          souOAtendente={souOAtendente}
+          podeDevolver={podeDevolver}
           motivos={motivos}
           etiquetas={conversa.etiquetas.map((e) => ({
             id: e.etiqueta.id,
@@ -175,6 +201,20 @@ export default async function ConversaDaInboxPage({
             cor: e.etiqueta.cor,
           }))}
           catalogoDeEtiquetas={catalogoDeEtiquetas}
+          // Abaixo de `xl` a terceira coluna não existe, e o contato ia junto.
+          // A gaveta devolve o conteúdo sem mexer no layout de quem tem
+          // largura — ela mesma se esconde a partir de `xl`.
+          slotContato={
+            <>
+              <ContatoEmGaveta
+                contato={conversa.cliente}
+                conversaIniciadaEm={conversa.criadoEm}
+              />
+              {encerrada ? null : (
+                <TransferirConversa conversaId={conversa.id} destinos={destinos} />
+              )}
+            </>
+          }
         />
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 barra-fina">
@@ -195,7 +235,9 @@ export default async function ConversaDaInboxPage({
         />
       </section>
 
-      {/* O contexto do contato é apoio: sai primeiro quando falta largura. */}
+      {/* O contexto do contato é apoio: sai primeiro quando falta largura — e
+          abaixo de `xl` volta pela gaveta do botão "Contato" na barra, em vez
+          de deixar de existir. */}
       <div className="hidden min-h-0 xl:grid">
         <PainelDoContato contato={conversa.cliente} conversaIniciadaEm={conversa.criadoEm} />
       </div>
