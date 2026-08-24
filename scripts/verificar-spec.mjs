@@ -115,7 +115,42 @@ for (const [i, linha] of spec.split('\n').entries()) {
 }
 if (placeholders.length) erros.push(`spec tem ${placeholders.length} placeholder(s): ${placeholders.join(', ')}`)
 
-// 6. Todo código E1/E2 tem critério de aceitação
+// 6. A transcrição de preço do §17.1 bate com a tabela do acervo.
+//
+// A regra da empresa é que número não se copia entre documentos, porque duas cópias divergem
+// no dia em que uma muda. O §17.1 copia mesmo assim — a comparação entre o que a empresa
+// decidiu e o que o seed grava é o trabalho daquela seção. O que torna a cópia legítima é esta
+// verificação: cópia com catraca é espelho; cópia sem catraca é boato.
+const PRECO = /R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?/g
+const inicioPreco = spec.indexOf('<!-- preco-acervo:inicio -->')
+const fimPreco = spec.indexOf('<!-- preco-acervo:fim -->')
+if (inicioPreco < 0 || fimPreco < 0) {
+  avisos.push('§17.1 sem os marcadores `preco-acervo:inicio/fim` — a transcrição de preço deixou de ser conferida')
+} else {
+  const PRECIFICACAO = resolve(dirname(CATALOGO), '..', '04-precificacao', 'README.md')
+  if (!existsSync(PRECIFICACAO)) {
+    avisos.push(`não achei ${PRECIFICACAO} — a transcrição de preço do §17.1 não foi conferida`)
+  } else {
+    const acervo = readFileSync(PRECIFICACAO, 'utf8')
+    const normaliza = (v) => v.replace(/\s/g, '')
+    const noAcervo = new Set((acervo.match(PRECO) ?? []).map(normaliza))
+    const bloco = spec.slice(inicioPreco, fimPreco)
+    // Só a coluna da empresa (a segunda) é transcrição; as demais descrevem o seed e o produto.
+    const colunaDaEmpresa = bloco
+      .split('\n')
+      .filter((l) => l.startsWith('|') && !l.startsWith('|---'))
+      .map((l) => l.split('|')[2] ?? '')
+      .join(' ')
+    const ausentes = [...new Set((colunaDaEmpresa.match(PRECO) ?? []).map(normaliza))].filter((v) => !noAcervo.has(v))
+    if (ausentes.length) {
+      erros.push(
+        `§17.1 transcreve preço que não existe em 04-precificacao/README.md: ${ausentes.join(', ')} — ou o acervo mudou e o spec ficou para trás, ou o spec inventou um número`,
+      )
+    }
+  }
+}
+
+// 7. Todo código E1/E2 tem critério de aceitação
 for (const [codigo, dado] of catalogo) {
   if (dado.estagio !== 'E1' && dado.estagio !== 'E2') continue
   // O código pode vir seguido de um esclarecimento entre parênteses antes do travessão,

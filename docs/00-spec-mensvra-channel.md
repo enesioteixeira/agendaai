@@ -2538,8 +2538,9 @@ O contexto "tenancy e assinatura" do ADR 0008 nasce como módulo com fronteira r
 
 **A fonte do preço é o acervo, não este documento.** A tabela vive em `instant-empresa/04-precificacao/README.md` §5 e §4, e a regra da empresa é que número não se copia entre documentos — duas cópias divergem no dia em que uma delas muda. A coluna abaixo é **transcrição datada de 2026-08-23**, e existe só para tornar visível a distância entre o que a empresa decidiu e o que o código faz; divergência entre ela e o acervo é erro **deste** documento. (O §26 copia o catálogo de requisitos e isso é legítimo por outro motivo: lá existe uma catraca — `scripts/verificar-spec.mjs` — que reprova quando as duas cópias divergem. Preço não tem catraca, e por isso não ganha cópia autoritativa aqui.)
 
-O que o seed grava hoje (`packages/db/prisma/seed.ts`), lado a lado com a transcrição:
+O que o seed grava hoje (`packages/db/prisma/seed.ts`), lado a lado com a transcrição. **A coluna da empresa é conferida por catraca**: `scripts/verificar-spec.mjs` extrai todo valor em reais desta tabela e reprova se algum não existir em `instant-empresa/04-precificacao/README.md`. Se o preço mudar no acervo e não aqui, o build reprova — é o que separa espelho de boato.
 
+<!-- preco-acervo:inicio -->
 | Plano | Preço/mês (empresa) | Seed hoje | Limites no seed | API no seed |
 |---|---|---|---|---|
 | Mensvra Channel — atendimento · Entrada | R$ 690 | `entrada` R$ 690 | 5 usuários · 1 canal · 500 conversas IA/mês · excedente R$ 0,49/conversa | não |
@@ -2549,6 +2550,8 @@ O que o seed grava hoje (`packages/db/prisma/seed.ts`), lado a lado com a transc
 | Mensvra CRM | R$ 490 / R$ 890 | não existe (produto P3, E4; CRM mínimo dentro do Channel em E2) | usuários comerciais, funis | — |
 | Pacote Onda 1 (os três) | R$ 1.290 / R$ 1.790 | não existe | dentro do teto de R$ 1.800 | — |
 | Perfis de usuário | Full R$ 190 · Campo R$ 79 · Consulta R$ 39 · Portal do cliente R$ 0 | não existe | cobrança por perfil entra quando o CRM e o portal existirem (E4) | — |
+
+<!-- preco-acervo:fim -->
 
 Regras de preço que viram comportamento: nenhum plano abaixo de R$ 400; excedente comunicado antes de virar fatura; mensalidade da Onda 1 creditada integralmente na mensalidade do ERP (fica como campo `creditoOnda1Centavos` na assinatura para uso do comercial, não como cálculo do Channel); Fundador não é desconto — é ciclo `anual_adiantado` com `precoCongeladoCentavos` e `congeladoAte`.
 
@@ -3453,6 +3456,7 @@ Raiz: `pnpm test` = `pnpm -r test`; `pnpm lint` = `eslint .`; `pnpm typecheck` =
 | Vacuidade da suíte | `packages/db/src/exigencia.test.ts` + `vitest.banco-de-teste.ts` | Verde sem banco |
 | Dedupe por identificador | `packages/db/src/atendimento/atendimento.e2e.test.ts` | Reentrega criar mensagem duplicada (P1-REC-003, entregue) |
 | Rastreabilidade spec ↔ catálogo | `scripts/verificar-spec.mjs` (criado nesta entrega, ainda sem commit) | Código citado que não existe no catálogo; código P1/P2 fora do §26; status do §26 ≠ `catalogo.tsv`; evidência de `entregue` inexistente no disco; **placeholder** (`TODO`, `TBD`, `XXX`, `[preencher]`, "a definir", "em decisão"); E1/E2 sem linha "Aceito quando" |
+| Transcrição de preço | `scripts/verificar-spec.mjs` (mesma catraca) | Valor em reais na coluna da empresa do §17.1 que não exista em `instant-empresa/04-precificacao/README.md`. É o que torna legítima a única cópia de número que este spec faz: preço mudado no acervo e não aqui reprova o build. Verificada falhando antes de entrar |
 
 ### 24.4 Catracas previstas
 
