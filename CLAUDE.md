@@ -16,6 +16,7 @@ O que se pode afirmar sem consultar nada:
 - **Em produção** (`atende-ai-web.atende-ai.workers.dev`) roda o código da `main`, que é o produto anterior ao pivô. A branch `mensvra` não está publicada: o banco hospedado não recebeu as migrations e o build do Workers Builds não roda `migrate deploy`. A ordem é migration → conferir → código.
 - **O worker nunca subiu numa VM.** Enquanto isso for verdade, o produto só responde com a máquina de quem desenvolve ligada — e não se agenda demonstração sem conferir isso.
 - **A auditoria de 2026-08-22** conferiu os 142 requisitos do Channel contra o código: **1 entregue, 36 em andamento, 105 não iniciados**. Registro completo em `docs/auditoria/2026-08-22-requisitos-channel.md`.
+- **O Channel autentica sozinho, e o ecossistema não.** O `mensvra-identidade` é artefato próprio, emite EdDSA com JWKS e o Mensvra CRM já o consome sem tabela de usuário. Aqui há `Usuario`, `Papel`, `Escopo` e `Vinculo` próprios e JWT HS256 de sete dias — a duplicação que o `adr/0008` proíbe. É dívida com gatilho (spec §27.1 #14), não estado aceito: **não construa identidade nova aqui sem ler o §3.2 e o §4.2 antes**.
 - **Regressão aberta:** publicar uma versão de agente perdeu o gatilho na interface nova (`publicarVersaoAction` sem chamador), então nenhum tenant põe agente no ar e o `ia-turno` é inalcançável. É o primeiro item de E1 (spec §25.8).
 
 Estágio corrente pela régua da empresa: **E1 — cobrável e vendável** (`instant-empresa/09-plano/estagios.md`). Antes de editar um módulo, leia o `AGENTS.md` dele.
