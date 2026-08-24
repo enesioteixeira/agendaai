@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { AbasInternas, Badge, Botao, formatarDataHora } from "@atende/ui";
+import { AbasInternas, Badge, Botao, formatarDataHora } from "@mensvra/ui";
 
 import { Desempenho, MEDIDAS_DE_EXEMPLO } from "./Desempenho";
 import { Playground } from "./Playground";

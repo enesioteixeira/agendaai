@@ -1,17 +1,17 @@
 "use server";
 
-// Server Actions de identidade. Toda action valida input com Zod de @atende/core
+// Server Actions de identidade. Toda action valida input com Zod de @mensvra/core
 // (regra 14) e, quando cria sessão, monta o payload com escopos do papel.
 // Cadastro e login são fluxos PRÉ-tenant (a empresa nasce no cadastro; no login
-// o usuário ainda não escolheu empresa), por isso chamam serviços de @atende/db
+// o usuário ainda não escolheu empresa), por isso chamam serviços de @mensvra/db
 // que rodam sob prismaSemTenant interno ao package.
 
 import { redirect } from "next/navigation";
 import {
   cadastroInicialSchema,
   loginSchema,
-} from "@atende/core";
-import { cadastroInicial, autenticar, montarSessao } from "@atende/db";
+} from "@mensvra/core";
+import { cadastroInicial, autenticar, montarSessao } from "@mensvra/db";
 
 import { cadastroAberto } from "@/lib/flags";
 import { criarCookieSessao, apagarSessao } from "@/lib/sessao";

@@ -42,13 +42,13 @@
    **Use a versão com `-pooler`** no host (é o pgbouncer do Neon; é o que o adapter `pg` do Prisma espera — doc 03).
 4. Salve como `DATABASE_URL` no `.env` local do `packages/db`:
    ```bash
-   # C:\Users\raydo\atende-ai\packages\db\.env
+   # C:\Users\raydo\mensvra-channel\packages\db\.env
    DATABASE_URL="postgresql://...pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require"
    ```
 5. Rode a 1ª migration:
    ```bash
-   cd C:\Users\raydo\atende-ai
-   pnpm --filter @atende/db exec prisma migrate dev --name inicial
+   cd C:\Users\raydo\mensvra-channel
+   pnpm --filter @mensvra/db exec prisma migrate dev --name inicial
    ```
    Isso cria as tabelas do domínio `identidade` (Bloco 0/1) no Neon e commita a migration em `packages/db/prisma/migrations/`.
 
@@ -383,7 +383,7 @@ Se você quer avançar hoje, faça só a **Fase A**:
 
 1. ⏱️ **~5 min** — Cadastro no Neon → criar projeto `atende-ai` em `sa-east-1` → copiar `DATABASE_URL`.
 2. ⏱️ **~2 min** — Colar em `packages/db/.env`.
-3. ⏱️ **~1 min** — Rodar `pnpm --filter @atende/db exec prisma migrate dev --name inicial` — cria as tabelas no Neon.
+3. ⏱️ **~1 min** — Rodar `pnpm --filter @mensvra/db exec prisma migrate dev --name inicial` — cria as tabelas no Neon.
 4. ⏱️ **~5 min** — Cadastro no Cloudflare → criar KV `atende-ai-config` + R2 `mensvra-midia` → gerar API Token.
 5. ⏱️ **~2 min** — Adicionar `DATABASE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` como GitHub Secrets.
 

@@ -12,7 +12,7 @@
 // O nome da fila já existia em `fila.ts` desde a Fase C, declarado e sem
 // consumidor: era exatamente este o expirador que ele esperava.
 
-import { prisma, runWithTenant } from "@atende/db";
+import { prisma, runWithTenant } from "@mensvra/db";
 import type PgBoss from "pg-boss";
 
 import { FILAS, obterFila } from "../fila.js";

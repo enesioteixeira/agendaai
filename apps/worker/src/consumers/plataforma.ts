@@ -3,7 +3,7 @@
 // aqui tem justificativa; mutação de dado de tenant NUNCA acontece neste
 // arquivo — quem muta são os fluxos por tenant, sob runWithTenant.
 
-import { prismaSemTenant } from "@atende/db/unsafe";
+import { prismaSemTenant } from "@mensvra/db/unsafe";
 
 export interface CanalBaileysAtivo {
   id: string;

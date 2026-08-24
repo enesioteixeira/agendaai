@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 
-import { Botao, Modal } from "@atende/ui";
+import { Botao, Modal } from "@mensvra/ui";
 
 import { Campo, Selecao } from "@/componentes/Campo";
 

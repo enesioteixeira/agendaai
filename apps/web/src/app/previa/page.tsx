@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Icone, type NomeDeIcone } from "@atende/ui";
+import { Icone, type NomeDeIcone } from "@mensvra/ui";
 
 /**
  * O índice da prévia — e o aviso do que ela é e do que ela não é.
@@ -95,7 +95,7 @@ export default function PreviaIndice() {
             <li>
               <strong className="text-texto">Real:</strong> todo o comportamento — arraste, conexão,
               validação, medida de passos, desfazer, troca de tema, responsividade. A validação e a
-              régua de passos rodam o mesmo código de `@atende/core` que tem 39 testes.
+              régua de passos rodam o mesmo código de `@mensvra/core` que tem 39 testes.
             </li>
             <li>
               <strong className="text-texto">Demonstração:</strong> os dados. Nada foi lido do

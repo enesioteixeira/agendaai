@@ -1,7 +1,7 @@
 // Contratos de ENTRADA das telas de configuração da operação (E1) — filas,
 // motivos de encerramento, etiquetas e respostas rápidas.
 //
-// POR QUE ESTES SCHEMAS NÃO ESTÃO EM `@atende/core`. A regra inviolável 14 manda
+// POR QUE ESTES SCHEMAS NÃO ESTÃO EM `@mensvra/core`. A regra inviolável 14 manda
 // os schemas Zod viverem no core porque lá eles são o CONTRATO entre `apps/web` e
 // `apps/worker`. Estes não são: são o formato do `FormData` de um formulário do
 // painel — "prazo em minutos vem como string vazia quando o campo está em branco"
@@ -16,7 +16,7 @@
 
 import { z } from "zod";
 
-import { distribuicaoSchema, horarioFilaSchema } from "@atende/core";
+import { distribuicaoSchema, horarioFilaSchema } from "@mensvra/core";
 
 import {
   DIAS_DA_SEMANA,
@@ -162,7 +162,7 @@ export const etiquetaFormSchema = z.object({
  *
  * O ATALHO É VALIDADO DE PROPÓSITO PELA METADE AQUI. A forma canônica — sem
  * barra, sem espaço, sem acento, minúscula — é de `normalizarAtalho` /
- * `atalhoRespostaRapidaSchema` em `@atende/db`, porque é ela que precisa casar
+ * `atalhoRespostaRapidaSchema` em `@mensvra/db`, porque é ela que precisa casar
  * com o unique `(empresaId, atalho)` e com a busca do composer. Repetir a regra
  * neste arquivo criaria duas verdades que envelhecem separadas: o dia em que o
  * composer aceitar ponto no atalho, esta tela passaria a recusar um atalho que o

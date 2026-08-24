@@ -214,7 +214,7 @@ Ordem obrigatória: **migration → conferir → código** (`CLAUDE.md`).
 - **Regra 11** — contexto de tool da conversa autenticada, nunca do texto do modelo
 - **Regra 13** — `prisma migrate`, nunca `db push`
 - **Regra 14** — Zod em toda borda; schemas em `packages/core`
-- **Regra 16** — dinheiro em centavos (`@atende/dinheiro`)
+- **Regra 16** — dinheiro em centavos (`@mensvra/dinheiro`)
 - **Regra 17** — domínio em pt-BR sem acentos; infraestrutura em EN
 - **DSL nunca por `eval`** — operadores fechados em enum Zod
 
@@ -302,7 +302,7 @@ Um caso ficou como estava depois de examinado: conversa **no bot** com o prazo v
 
 ### Decisões tomadas durante a construção
 
-- **`@atende/core` ganhou dois subcaminhos puros** (`/fluxo` e `/registry`). O barril reexporta `crypto`, que usa `node:crypto` e derruba o build do webpack em componente de cliente. Toda tela nova que precisar do core passa pela pergunta: isso é puro?
+- **`@mensvra/core` ganhou dois subcaminhos puros** (`/fluxo` e `/registry`). O barril reexporta `crypto`, que usa `node:crypto` e derruba o build do webpack em componente de cliente. Toda tela nova que precisar do core passa pela pergunta: isso é puro?
 - **Modo PII e teto de tokens saíram de "campo do agente" para "herdado da empresa"** — são de `ConfigIAEmpresa`, valem para todos os agentes. Editáveis por agente ensinariam que dá para ter um mascarando CPF e outro não.
 - **Custo de modelo é faixa, não preço por 1k tokens.** Número de fornecedor envelhece calado e vira desinformação com cara de precisão. O custo real sai medido de `UsoIA`.
 - **`centavosParaTexto`** em `lib/moeda.ts`: o chassi formata `Dinheiro | string`, e `valor / 100` no JSX é float (`43760/100` = 43.760000000000005). Aritmética inteira, com teste.
@@ -335,13 +335,13 @@ O que está **bem e fica como está**: inbox (lista, painel do time, composer, t
 - **Nenhum token novo, nenhuma face nova.** A revisão usa o que já existe; o que faltava era alcance, não vocabulário.
 - **A régua continua só onde medir é real** (§2.3). A porta de entrada NÃO ganha régua decorativa: ganha o logotipo em curvas, a frase do produto e o formulário num chassi — e nada mais.
 - **Criar passa a ser ação do cabeçalho**: `CabecalhoDaTela` (título + descrição + ações) e `Revelavel` (gatilho no cabeçalho, painel abaixo, por contexto) substituem o "formulário no fim da página". Lista vazia abre o painel sozinha — no primeiro dia a tela convida; no centésimo, não atrapalha.
-- **Ícone é SVG do chassi**, nunca glifo de fonte: `sol`, `lua`, `sair`, `mais`, `seta` entram em `@atende/ui`.
+- **Ícone é SVG do chassi**, nunca glifo de fonte: `sol`, `lua`, `sair`, `mais`, `seta` entram em `@mensvra/ui`.
 - **Cabeçalho da conversa em duas linhas**: identidade + ações em cima; estado, prazo, régua e etiquetas embaixo. O título ganha base mínima (`basis-[220px]`), que é o que o impede de colapsar.
 - **`MolduraDeEntrada`** é a casca de login/cadastro/convite: painel de marca à esquerda a partir de `md` (logotipo, frase), formulário à direita; no celular, símbolo + formulário.
 
 ### 11.3 Entregas
 
-1. `@atende/ui`: cinco ícones novos.
+1. `@mensvra/ui`: cinco ícones novos.
 2. Casca: espinha sem truncar; tema/sair com ícone.
 3. `componentes/`: `CabecalhoDaTela`, `Revelavel` (+ `GatilhoRevelavel`, `PainelRevelavel`), `MolduraDeEntrada`.
 4. Inbox: `BarraDaConversa` em duas linhas (achado 1).
@@ -352,11 +352,11 @@ O que está **bem e fica como está**: inbox (lista, painel do time, composer, t
 9. Sete listas com `CabecalhoDaTela` + `Revelavel` (achado 8).
 10. Documentação: `apps/web/AGENTS.md`, `packages/ui/AGENTS.md`, `CHANGELOG.md`.
 
-Verificação: typecheck e testes de `@atende/ui` e `@atende/web`, e uma segunda rodada de capturas nas mesmas rotas para comparar.
+Verificação: typecheck e testes de `@mensvra/ui` e `@mensvra/web`, e uma segunda rodada de capturas nas mesmas rotas para comparar.
 
 ### 11.4 Resultado
 
-- Typecheck limpo em `@atende/ui` e `@atende/web`; 34 + 67 testes verdes; `pnpm lint` verde.
+- Typecheck limpo em `@mensvra/ui` e `@mensvra/web`; 34 + 67 testes verdes; `pnpm lint` verde.
 - Segunda rodada de capturas (45 telas: escuro, claro, celular, mais 8 listas com o painel de criação aberto): os dez achados fechados — cabeçalho da conversa em duas linhas a 1440px e no celular, nome do agente no estúdio, `R$ 41.863,00`, espinha com "CONTATOS"/"CATÁLOGO" inteiros (e com acento: `leading-none` + `overflow: hidden` cortava o agudo em caixa alta — virou `leading-[1.2]`), ícones SVG, equipe em chassi, portas de entrada com marca nos dois temas e no celular.
 - O script de captura virou `apps/web/scripts/capturar-telas.cjs` (Chrome headless por CDP, sem dependência nova) para a próxima rodada não começar do zero.
 - **Celular, fechado na mesma rodada:** o cabeçalho da conversa ocupava ~260px (quatro botões em duas linhas). Agora só "Assumir" fica à vista abaixo de `sm`; Contato, Transferir, Devolver e Encerrar abrem por "Mais" — um conjunto só de elementos, reordenado por CSS (`sm:order-last` na primária), para não duplicar formulários e modais por largura.

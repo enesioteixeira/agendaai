@@ -1,4 +1,4 @@
-# atende-ai / Mensvra Channel — CLAUDE.md (raiz)
+# Mensvra Channel — CLAUDE.md (raiz)
 
 SaaS **multi-tenant** de **atendimento e venda por conversa** (omnichannel: WhatsApp, Instagram, Messenger, webchat, Telegram, e-mail), operado por dois motores combináveis — **árvore de decisão** determinística e **IA conversacional** com agentes criados e treinados pelo próprio tenant —, com handoff humano, catálogo com fechamento de pedido na conversa e integrações nativas com ERPs (principalmente o **Mensvra ERP**) e CRMs.
 
@@ -62,11 +62,11 @@ export S3_ACCESS_KEY_ID="mensvra"
 export S3_SECRET_ACCESS_KEY="devlocal123"
 export S3_BUCKET="mensvra-midia"
 
-pnpm --filter @atende/db exec prisma migrate deploy
-pnpm --filter @atende/db seed      # catálogo de planos + cenário de distribuidor
+pnpm --filter @mensvra/db exec prisma migrate deploy
+pnpm --filter @mensvra/db seed      # catálogo de planos + cenário de distribuidor
 pnpm test                          # os e2e de isolamento rodam de verdade, num banco só deles
 
-pnpm --filter @atende/web dev       # painel em http://localhost:3000
+pnpm --filter @mensvra/web dev       # painel em http://localhost:3000
 ```
 
 O seed cria o tenant de demonstração pelo mesmo caminho de um cliente real, então ele já vem com usuário, papéis e escopos: entre em `/login` com **ana@aurora.com.br** / **aurora-local-123**. Credencial escrita de propósito — é ambiente local e descartável, e o valor de estar aqui é ninguém precisar perguntar a senha.

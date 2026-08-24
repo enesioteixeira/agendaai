@@ -1,5 +1,5 @@
 {
-  "name": "@atende/web",
+  "name": "@mensvra/web",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -13,12 +13,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@atende/armazenamento": "workspace:*",
-    "@atende/canais": "workspace:*",
-    "@atende/core": "workspace:*",
-    "@atende/db": "workspace:*",
-    "@atende/dinheiro": "workspace:*",
-    "@atende/ui": "workspace:*",
+    "@mensvra/armazenamento": "workspace:*",
+    "@mensvra/canais": "workspace:*",
+    "@mensvra/core": "workspace:*",
+    "@mensvra/db": "workspace:*",
+    "@mensvra/dinheiro": "workspace:*",
+    "@mensvra/ui": "workspace:*",
     "@xyflow/react": "^12.11.3",
     "next": "^15.4.0",
     "react": "^19.1.0",

@@ -8,8 +8,8 @@ import {
   type GrafoDeFluxo,
   type ProblemaDeFluxo,
   type TipoNo,
-} from "@atende/core/fluxo";
-import { FAMILIA_DO_NO } from "@atende/core/fluxo";
+} from "@mensvra/core/fluxo";
+import { FAMILIA_DO_NO } from "@mensvra/core/fluxo";
 
 import { VAR_DA_FAMILIA, type DadosDoNo } from "./tipos";
 
@@ -19,7 +19,7 @@ import { VAR_DA_FAMILIA, type DadosDoNo } from "./tipos";
  * O grafo do domínio (`GrafoDeFluxo`) é o que se valida, se mede, se grava e se
  * executa. O grafo do React Flow é um detalhe da tela. Manter os dois separados
  * e converter numa fronteira só é o que permite validar e medir sem que uma
- * linha do `@atende/core` saiba que existe um canvas — e é o que deixa trocar o
+ * linha do `@mensvra/core` saiba que existe um canvas — e é o que deixa trocar o
  * motor de canvas mexendo em dois arquivos.
  */
 

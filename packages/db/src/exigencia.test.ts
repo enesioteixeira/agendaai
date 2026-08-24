@@ -19,7 +19,7 @@ import { describe, expect, it } from "vitest";
  *
  * Use assim antes de mexer em `client.ts`, `tenancy.ts` ou no schema:
  *
- *     EXIGIR_DB_TEST=1 pnpm --filter @atende/db test
+ *     EXIGIR_DB_TEST=1 pnpm --filter @mensvra/db test
  */
 describe("exigência de banco de teste", () => {
   it("com EXIGIR_DB_TEST=1, a suíte não pode rodar sem DATABASE_URL_TEST", () => {

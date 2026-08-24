@@ -6,7 +6,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { criarAgendamentoBooking } from "@atende/db";
+import { criarAgendamentoBooking } from "@mensvra/db";
 
 import { agendaHabilitada } from "@/lib/flags";
 

@@ -4,8 +4,8 @@
 // encerramento, etiquetas e respostas rápidas.
 //
 // Padrão do repositório, sem desvio: sessão → escopo (matriz doc 02 §13) → Zod →
-// `runWithTenant` → camada de dados de `@atende/db` → `revalidatePath`. Nenhuma
-// consulta Prisma nasce aqui: quem fala com o banco é `@atende/db/atendimento/*`,
+// `runWithTenant` → camada de dados de `@mensvra/db` → `revalidatePath`. Nenhuma
+// consulta Prisma nasce aqui: quem fala com o banco é `@mensvra/db/atendimento/*`,
 // que já roda sob a extension de tenancy (regra inviolável 1) e já traduz
 // conflito de unicidade em frase de gente.
 //
@@ -23,7 +23,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { temEscopo, type SessaoPayload } from "@atende/core";
+import { temEscopo, type SessaoPayload } from "@mensvra/core";
 import {
   arquivarEtiqueta,
   arquivarFila,
@@ -37,7 +37,7 @@ import {
   criarRespostaRapida,
   definirMembrosDaFila,
   runWithTenant,
-} from "@atende/db";
+} from "@mensvra/db";
 
 import { lerSessao } from "@/lib/sessao";
 import {
@@ -75,7 +75,7 @@ async function exigirSessao(): Promise<SessaoPayload> {
  * Extrai a frase que vai para a tela.
  *
  * O `ZodError` é reconhecido por FORMA (tem `issues`), e não por `instanceof`:
- * as mensagens que interessam vêm do Zod de `@atende/db`, e um dia em que o
+ * as mensagens que interessam vêm do Zod de `@mensvra/db`, e um dia em que o
  * gerenciador de pacotes resolver duas cópias de zod o `instanceof` passa a ser
  * falso em silêncio — e o usuário recebe um JSON de issues no lugar do texto.
  * A checagem por forma continua valendo nas duas situações.

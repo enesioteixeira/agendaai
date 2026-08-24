@@ -5,9 +5,9 @@ import {
   podeResponder as podeResponderNaConversa,
   situacaoDoPrazo,
   temEscopo,
-} from "@atende/core";
-import { destinosDeTransferencia, listarEtiquetas, listarFilas, listarMotivosEncerramento, listarNotasDaConversa, listarRespostasRapidas, prisma, runWithTenant } from "@atende/db";
-import { EstadoVazio } from "@atende/ui";
+} from "@mensvra/core";
+import { destinosDeTransferencia, listarEtiquetas, listarFilas, listarMotivosEncerramento, listarNotasDaConversa, listarRespostasRapidas, prisma, runWithTenant } from "@mensvra/db";
+import { EstadoVazio } from "@mensvra/ui";
 
 import { PulsoDaInbox } from "@/modules/inbox/PulsoDaInbox";
 import { BarraDaConversa } from "@/modules/inbox/BarraDaConversa";

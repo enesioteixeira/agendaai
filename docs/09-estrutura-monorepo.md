@@ -25,12 +25,12 @@ A raiz orquestra; cada workspace define seus próprios scripts com os mesmos nom
 | `pnpm lint` | `pnpm -r lint` | ESLint em todos os workspaces (inclui a regra de fronteira do `unsafe.ts`, seção 3.2) |
 | `pnpm typecheck` | `pnpm -r typecheck` | `tsc --noEmit` em todos os workspaces |
 | `pnpm test` | `pnpm -r test` | Vitest em todos os workspaces |
-| `pnpm test:tenancy` | `pnpm --filter @atende/db test:tenancy` | Teste de isolamento de tenant contra Postgres real (seção 3.6) |
+| `pnpm test:tenancy` | `pnpm --filter @mensvra/db test:tenancy` | Teste de isolamento de tenant contra Postgres real (seção 3.6) |
 | `pnpm build` | `pnpm -r build` | Build de todos os workspaces em ordem topológica |
-| `pnpm db:migrate` | `pnpm --filter @atende/db migrate:dev` | `prisma migrate dev` (nome descritivo obrigatório, seção 3.7) |
-| `pnpm db:generate` | `pnpm --filter @atende/db generate` | `prisma generate` após mudança de schema |
+| `pnpm db:migrate` | `pnpm --filter @mensvra/db migrate:dev` | `prisma migrate dev` (nome descritivo obrigatório, seção 3.7) |
+| `pnpm db:generate` | `pnpm --filter @mensvra/db generate` | `prisma generate` após mudança de schema |
 
-Workspaces nomeados como `@atende/web`, `@atende/worker`, `@atende/db`, `@atende/core`, `@atende/canais`, `@atende/config` — o filtro do pnpm e os paths do tsconfig (seção 3.5) usam o mesmo nome.
+Workspaces nomeados como `@mensvra/web`, `@mensvra/worker`, `@mensvra/db`, `@mensvra/core`, `@mensvra/canais`, `@mensvra/config` — o filtro do pnpm e os paths do tsconfig (seção 3.5) usam o mesmo nome.
 
 ---
 
@@ -39,13 +39,13 @@ Workspaces nomeados como `@atende/web`, `@atende/worker`, `@atende/db`, `@atende
 A árvore completa, comentada. Cada app e cada package de produto tem um `AGENTS.md` na raiz do módulo (seções 4 e 5). A estrutura interna de `apps/web/src/modules` e `packages/core/src` espelha os **bounded contexts do doc 01, seção 4** — a pasta é o contexto.
 
 ```
-atende-ai/
+mensvra-channel/
 ├── CLAUDE.md                        # Regras invioláveis + mapa de docs — TODO agente lê ANTES de qualquer tarefa
 ├── README.md                        # Visão de 1 tela: o que é, como rodar, onde está cada coisa
 ├── .gitignore
 ├── pnpm-workspace.yaml              # packages: ["apps/*", "packages/*"]
 ├── package.json                     # Scripts raiz de orquestração (seção 1.1) — sem código
-├── tsconfig.base.json               # strict: true + paths @atende/* (seção 3.5); todos estendem daqui
+├── tsconfig.base.json               # strict: true + paths @mensvra/* (seção 3.5); todos estendem daqui
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                   # Pipeline único: lint → typecheck → test → isolamento → deploys (seção 6)
@@ -200,7 +200,7 @@ Regra inviolável 17 do `CLAUDE.md`, operacionalizada:
 | Infraestrutura (pastas e utilitários técnicos) | **EN** | `db`, `queue`, `connectors`, `client.ts`, `health.ts` |
 | Arquivos | **kebab-case** | `payment-provider.ts`, `propose-confirm.ts`, `agenda-semanal.tsx` |
 | Componentes React | **PascalCase** (o arquivo continua kebab-case) | `AgendaSemanal` em `agenda-semanal.tsx` |
-| Packages | `@atende/<nome>` | `@atende/core`, `@atende/canais` |
+| Packages | `@mensvra/<nome>` | `@mensvra/core`, `@mensvra/canais` |
 | Filas pg-boss | `<dominio>.<evento>` em kebab-case | `atendimento.inbound`, `agenda.lembrete`, `financeiro.regua` |
 | Variáveis de ambiente | SCREAMING_SNAKE em EN | `DATABASE_URL`, `META_APP_SECRET` |
 
@@ -228,10 +228,10 @@ flowchart TD
 
 | Regra | Enforcement |
 |---|---|
-| **Lógica de domínio vive em `packages/core`, NUNCA em componente React** ou route handler. O componente coleta input, a Server Action valida com Zod e chama o service do core; a persistência sai via `@atende/db` sob `runWithTenant`. | Revisão + a regra prática: se um `if` de negócio está num `.tsx`, está no lugar errado |
-| `apps/web` importa `@atende/core` e `@atende/db`. **Não importa `@atende/canais`**: webhooks na borda só validam assinatura e enfileiram — a normalização roda no worker (doc 05, 1.2) | ESLint `no-restricted-imports` por workspace |
-| `apps/worker` importa `@atende/core`, `@atende/db` e `@atende/canais` | — |
-| `packages/canais` importa **apenas** `@atende/core` (tipos/schemas das mensagens canônicas). Nunca importa `web`, `worker` nem `db` | ESLint |
+| **Lógica de domínio vive em `packages/core`, NUNCA em componente React** ou route handler. O componente coleta input, a Server Action valida com Zod e chama o service do core; a persistência sai via `@mensvra/db` sob `runWithTenant`. | Revisão + a regra prática: se um `if` de negócio está num `.tsx`, está no lugar errado |
+| `apps/web` importa `@mensvra/core` e `@mensvra/db`. **Não importa `@mensvra/canais`**: webhooks na borda só validam assinatura e enfileiram — a normalização roda no worker (doc 05, 1.2) | ESLint `no-restricted-imports` por workspace |
+| `apps/worker` importa `@mensvra/core`, `@mensvra/db` e `@mensvra/canais` | — |
+| `packages/canais` importa **apenas** `@mensvra/core` (tipos/schemas das mensagens canônicas). Nunca importa `web`, `worker` nem `db` | ESLint |
 | `packages/core` **não importa nada do repositório** (só libs). Serviços são puros: sem Prisma, sem fetch — quem orquestra I/O são os apps | ESLint |
 | `packages/db/src/unsafe.ts` (`prismaSemTenant`) só é importável **dentro de `packages/db`** (migração/seed e `resolver-slug.ts` — a consulta pré-tenant da booking fica interna ao package) e em **`apps/worker/src/consumers/plataforma.ts`** (jobs de plataforma auditados: billing, uso mensal). `packages/core` permanece 100% puro — allowlist idêntica no CLAUDE.md regra 1, doc 01 §5.2 e doc 02 §15.2 | ESLint `no-restricted-imports` em `packages/config/eslint` — violação quebra o CI |
 | Nenhum package importa `apps/*`; UI de um módulo nunca importa UI de outro módulo | ESLint + revisão |
@@ -256,10 +256,10 @@ flowchart TD
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@atende/core": ["packages/core/src"],
-      "@atende/core/*": ["packages/core/src/*"],
-      "@atende/db": ["packages/db/src"],
-      "@atende/canais": ["packages/canais/src"]
+      "@mensvra/core": ["packages/core/src"],
+      "@mensvra/core/*": ["packages/core/src/*"],
+      "@mensvra/db": ["packages/db/src"],
+      "@mensvra/canais": ["packages/canais/src"]
     }
   }
 }
@@ -336,15 +336,15 @@ registrada em docs/, não um commit oportunista.)
 
 ## Dependências
 
-- **Importa:** <workspaces `@atende/*` e libs relevantes — e o que é proibido importar>
+- **Importa:** <workspaces `@mensvra/*` e libs relevantes — e o que é proibido importar>
 - **É importado por:** <quem consome este módulo>
 
 ## Comandos
 
 ```bash
-pnpm --filter @atende/<pacote> test        # testes do módulo
-pnpm --filter @atende/<pacote> typecheck   # verificação de tipos
-pnpm --filter @atende/<pacote> build       # build
+pnpm --filter @mensvra/<pacote> test        # testes do módulo
+pnpm --filter @mensvra/<pacote> typecheck   # verificação de tipos
+pnpm --filter @mensvra/<pacote> build       # build
 # <comandos específicos do módulo: migrate, generate, dev...>
 ```
 
@@ -422,7 +422,7 @@ persistência e dedup (consumers do apps/worker).
    a restrição é ESTRUTURAL (a interface do conector não expõe a operação),
    não configurável. Regra inviolável 12, política anti-ban (doc 05, seção 7).
 2. Nunca importar SDK de canal fora de `src/conectores/<canal>/`.
-3. Nunca importar `@atende/db`, `apps/web` ou `apps/worker` — este package
+3. Nunca importar `@mensvra/db`, `apps/web` ou `apps/worker` — este package
    normaliza e traduz; persistir e orquestrar é papel do worker.
 4. Nunca vazar tipo de SDK de canal na assinatura pública de um conector —
    só tipos canônicos entram e saem.
@@ -431,7 +431,7 @@ persistência e dedup (consumers do apps/worker).
 
 ## Dependências
 
-- **Importa:** `@atende/core` (schemas/tipos das mensagens canônicas);
+- **Importa:** `@mensvra/core` (schemas/tipos das mensagens canônicas);
   SDKs de canal (baileys, grammY, ...) confinados em `src/conectores/`.
 - **É importado por:** `apps/worker` (único consumidor). `apps/web` NÃO
   importa este package: webhooks na borda só validam assinatura e enfileiram.
@@ -439,9 +439,9 @@ persistência e dedup (consumers do apps/worker).
 ## Comandos
 
 ```bash
-pnpm --filter @atende/canais test        # inclui testes de degradação e parsers
-pnpm --filter @atende/canais typecheck
-pnpm --filter @atende/canais build
+pnpm --filter @mensvra/canais test        # inclui testes de degradação e parsers
+pnpm --filter @mensvra/canais typecheck
+pnpm --filter @mensvra/canais build
 ```
 
 ## Estado atual
@@ -485,7 +485,7 @@ flowchart LR
 ### 6.2 Job `deploy-web` (push na `main`, após `verificar`)
 
 1. `prisma migrate deploy` contra o Neon (**conexão direta, sem pooler** — DDL não passa pelo pgbouncer).
-2. `pnpm --filter @atende/web build` (OpenNext) e `wrangler deploy`.
+2. `pnpm --filter @mensvra/web build` (OpenNext) e `wrangler deploy`.
 
 Migration antes do deploy + disciplina expand/contract (seção 3.7) mantém compatibilidade com o worker antigo até o passo seguinte.
 

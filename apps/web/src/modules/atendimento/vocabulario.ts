@@ -2,7 +2,7 @@
 // lê e as listas fechadas que os formulários oferecem.
 //
 // ARQUIVO SEM NENHUMA DEPENDÊNCIA, E ISSO É O PONTO. Ele é importado pelos
-// componentes `"use client"`, e `@atende/core` reexporta o módulo de cripto, que
+// componentes `"use client"`, e `@mensvra/core` reexporta o módulo de cripto, que
 // abre com `import crypto from "node:crypto"` — pendurar o vocabulário no core
 // arrastaria isso para o bundle do navegador. Aqui não há import nenhum: o que
 // entra no cliente é uma tabela de strings.
@@ -31,7 +31,7 @@ export const TURNOS_POR_DIA = [1, 2] as const;
  * Expediente no formato que o FORMULÁRIO desenha: HH:mm por turno, por dia.
  *
  * Mora aqui, e não em `schemas.ts`, porque quem o consome é o componente de
- * cliente — e `schemas.ts` importa `@atende/core`. Tipo é apagado na compilação,
+ * cliente — e `schemas.ts` importa `@mensvra/core`. Tipo é apagado na compilação,
  * mas manter o import fora do arquivo de cliente é o que impede que um `import`
  * de valor entre por descuido no mesmo caminho depois.
  */

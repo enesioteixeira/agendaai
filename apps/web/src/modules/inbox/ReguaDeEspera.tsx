@@ -1,4 +1,4 @@
-import { cn } from "@atende/ui";
+import { cn } from "@mensvra/ui";
 
 /**
  * A RÉGUA DE ESPERA — quanto tempo este cliente está esperando, medido.

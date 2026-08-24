@@ -13,7 +13,7 @@
 // conferir um teto de dois minutos quarenta vezes por minuto seria consulta ao
 // banco para nada.
 
-import { prisma, registrarPrimeiraResposta, runWithTenant } from "@atende/db";
+import { prisma, registrarPrimeiraResposta, runWithTenant } from "@mensvra/db";
 import { conectorDoCanal } from "../sockets/gestor.js";
 import { listarMensagensPendentesBaileys } from "./plataforma.js";
 import { MAX_TENTATIVAS, deveTentarDeNovo, esperaDaTentativa } from "./reenvio.js";

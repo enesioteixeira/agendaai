@@ -6,8 +6,8 @@
 // aparece na timeline sem o arquivo —, e o operador ainda responde. Estourar
 // aqui derrubaria o inbound inteiro por causa de um anexo.
 
-import { configS3DoAmbiente, criarArmazenamentoS3, TAMANHO_MAXIMO_BYTES } from "@atende/armazenamento";
-import type { Armazenamento } from "@atende/core";
+import { configS3DoAmbiente, criarArmazenamentoS3, TAMANHO_MAXIMO_BYTES } from "@mensvra/armazenamento";
+import type { Armazenamento } from "@mensvra/core";
 
 export { TAMANHO_MAXIMO_BYTES };
 

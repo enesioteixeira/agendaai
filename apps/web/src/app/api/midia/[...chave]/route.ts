@@ -11,8 +11,8 @@
 // `autorizarLeituraDeMidia`.
 
 import { NextResponse, type NextRequest } from "next/server";
-import { autorizarLeituraDeMidia, podeExibirNoNavegador } from "@atende/core";
-import { configS3DoAmbiente, lerDoS3 } from "@atende/armazenamento";
+import { autorizarLeituraDeMidia, podeExibirNoNavegador } from "@mensvra/core";
+import { configS3DoAmbiente, lerDoS3 } from "@mensvra/armazenamento";
 
 import { lerSessao } from "@/lib/sessao";
 

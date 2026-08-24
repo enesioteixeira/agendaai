@@ -27,7 +27,7 @@ COPY apps/worker ./apps/worker
 # de um contexto de build incompleto — numa imagem que sobe diferente do que foi
 # testado. Falhar aqui é o comportamento desejado.
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @atende/db generate && pnpm --filter @atende/worker build
+RUN pnpm --filter @mensvra/db generate && pnpm --filter @mensvra/worker build
 
 FROM base AS runtime
 ENV NODE_ENV=production

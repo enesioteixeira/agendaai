@@ -1,6 +1,6 @@
-import { Icone } from "@atende/ui";
+import { Icone } from "@mensvra/ui";
 
-import type { CargaDoTime, SituacaoDaFila } from "@atende/db";
+import type { CargaDoTime, SituacaoDaFila } from "@mensvra/db";
 
 /**
  * O PAINEL DO TIME — o que o supervisor vê quando não está dentro de uma conversa.

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { temEscopo } from "@atende/core";
-import { listarFluxos, runWithTenant } from "@atende/db";
-import { Badge, EstadoVazio, Icone, formatarDataHora } from "@atende/ui";
+import { temEscopo } from "@mensvra/core";
+import { listarFluxos, runWithTenant } from "@mensvra/db";
+import { Badge, EstadoVazio, Icone, formatarDataHora } from "@mensvra/ui";
 
 import { CabecalhoDaTela } from "@/componentes/CabecalhoDaTela";
 import { GatilhoRevelavel, PainelRevelavel, Revelavel } from "@/componentes/Revelavel";

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { empresaDaSessao } from "@atende/db";
+import { empresaDaSessao } from "@mensvra/db";
 
 import { PAINEL_DE_EXEMPLO, Painel } from "@/modules/painel/Painel";
 import { lerSessao } from "@/lib/sessao";

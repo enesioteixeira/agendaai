@@ -8,8 +8,8 @@ import {
   adicionarDias,
   diaDaSemana,
   linhasDaGrade,
-} from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
+} from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
 import { AgendamentoForm } from "@/modules/agenda/AgendamentoForm";
 import { agendamentoStatusAction } from "@/modules/agenda/actions";
 import { DIAS_SEMANA } from "@/componentes/estilos-ponte";

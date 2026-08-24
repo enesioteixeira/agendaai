@@ -15,7 +15,7 @@ describe.skipIf(!url)("Bloco 1 — identidade E2E", () => {
 
   it("cadastro cria empresa+admin+papéis; a sessão traz o catálogo inteiro; login confere senha", async () => {
     const { cadastroInicial } = await import("./onboarding");
-    const { CHAVES_ESCOPO } = await import("@atende/core");
+    const { CHAVES_ESCOPO } = await import("@mensvra/core");
     const { autenticar, montarSessao } = await import("./autenticacao");
 
     const sufixo = Date.now();

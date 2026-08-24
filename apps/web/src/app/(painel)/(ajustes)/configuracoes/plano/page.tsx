@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
-import { ehIlimitado, temEscopo } from "@atende/core";
-import { resumoDoPlano, runWithTenant } from "@atende/db";
-import { EstadoVazio, formatarMoeda, pluralizar } from "@atende/ui";
+import { ehIlimitado, temEscopo } from "@mensvra/core";
+import { resumoDoPlano, runWithTenant } from "@mensvra/db";
+import { EstadoVazio, formatarMoeda, pluralizar } from "@mensvra/ui";
 
 import { centavosParaTexto } from "@/lib/moeda";
 import { lerSessao } from "@/lib/sessao";

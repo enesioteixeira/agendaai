@@ -24,7 +24,7 @@
 
 import { Prisma } from "@prisma/client";
 
-import { redigirParaTrilha, type AcaoAuditada } from "@atende/core";
+import { redigirParaTrilha, type AcaoAuditada } from "@mensvra/core";
 
 import { prisma } from "../client";
 import { contextoTenantAtual } from "../tenancy";

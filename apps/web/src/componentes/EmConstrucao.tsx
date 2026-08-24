@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Icone, type NomeDeIcone } from "@atende/ui";
+import { Icone, type NomeDeIcone } from "@mensvra/ui";
 
 /**
  * A TELA QUE AINDA NÃO EXISTE, dita honestamente.

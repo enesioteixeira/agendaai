@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
-import { dentroDoExpediente, proximaAberturaDoExpediente } from "@atende/core";
-import { listarFilas, prisma, runWithTenant } from "@atende/db";
-import { Badge, EstadoVazio } from "@atende/ui";
+import { dentroDoExpediente, proximaAberturaDoExpediente } from "@mensvra/core";
+import { listarFilas, prisma, runWithTenant } from "@mensvra/db";
+import { Badge, EstadoVazio } from "@mensvra/ui";
 
 import { GatilhoRevelavel, PainelRevelavel, Revelavel } from "@/componentes/Revelavel";
 import { BotaoArquivar } from "@/modules/atendimento/BotaoArquivar";

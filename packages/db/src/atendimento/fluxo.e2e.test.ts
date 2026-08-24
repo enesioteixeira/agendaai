@@ -18,7 +18,7 @@
 
 import { describe, it, expect, beforeAll } from "vitest";
 
-import type { GrafoDeFluxo } from "@atende/core/fluxo";
+import type { GrafoDeFluxo } from "@mensvra/core/fluxo";
 
 const url = process.env.DATABASE_URL_TEST ?? process.env.DATABASE_URL;
 

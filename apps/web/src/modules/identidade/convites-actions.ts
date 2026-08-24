@@ -5,8 +5,8 @@
 // vem de input). Aceitar é pré-tenant: a credencial é o próprio token do link.
 
 import { redirect } from "next/navigation";
-import { convidarUsuarioSchema, aceitarConviteSchema, exigirEscopo } from "@atende/core";
-import { runWithTenant, criarConvite, aceitarConvite, montarSessao } from "@atende/db";
+import { convidarUsuarioSchema, aceitarConviteSchema, exigirEscopo } from "@mensvra/core";
+import { runWithTenant, criarConvite, aceitarConvite, montarSessao } from "@mensvra/db";
 import { lerSessao, criarCookieSessao } from "@/lib/sessao";
 
 export interface EstadoConvite {

@@ -4,8 +4,8 @@
 // nota interna.
 //
 // Padrão do repositório, sem desvio: sessão → escopo (matriz doc 02 §13) → Zod →
-// `runWithTenant` → camada de dados de `@atende/db` → `revalidatePath`. Nenhuma
-// consulta Prisma nasce aqui: quem fala com o banco é `@atende/db/atendimento/*`,
+// `runWithTenant` → camada de dados de `@mensvra/db` → `revalidatePath`. Nenhuma
+// consulta Prisma nasce aqui: quem fala com o banco é `@mensvra/db/atendimento/*`,
 // que já roda sob a extension de tenancy (regra inviolável 1), já confere que a
 // conversa e o motivo são DESTE tenant e já traduz conflito em frase de gente.
 //
@@ -23,14 +23,14 @@
 
 import { revalidatePath } from "next/cache";
 
-import { temEscopo, type SessaoPayload } from "@atende/core";
+import { temEscopo, type SessaoPayload } from "@mensvra/core";
 import {
   aplicarEtiqueta,
   criarNotaDeConversa,
   encerrarConversa,
   removerEtiqueta,
   runWithTenant,
-} from "@atende/db";
+} from "@mensvra/db";
 import { z } from "zod";
 
 import { lerSessao } from "@/lib/sessao";
@@ -57,7 +57,7 @@ async function exigirSessao(): Promise<SessaoPayload> {
  *
  * `ZodError` reconhecido por FORMA e não por `instanceof`, pelo mesmo motivo
  * escrito em `modules/atendimento/configuracao-actions.ts`: as mensagens úteis
- * vêm do zod de `@atende/db`, e duas cópias resolvidas do pacote fariam o
+ * vêm do zod de `@mensvra/db`, e duas cópias resolvidas do pacote fariam o
  * `instanceof` ser falso em silêncio — o usuário receberia um JSON de issues.
  */
 function mensagemDoErro(erro: unknown): string {

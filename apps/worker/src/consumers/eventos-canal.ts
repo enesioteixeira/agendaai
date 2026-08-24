@@ -10,8 +10,8 @@
 // motivo: o cliente está esperando resposta, e latência de fila agendada seria
 // sentida por ele.
 
-import { mensagemInboundSchema } from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
+import { mensagemInboundSchema } from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
 
 import { listarEventosCanalPendentes } from "./plataforma.js";
 import { processarInbound } from "./inbound.js";

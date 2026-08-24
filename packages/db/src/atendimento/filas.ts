@@ -1,6 +1,6 @@
 // Camada de dados das FILAS DE ATENDIMENTO e do CICLO DE VIDA DA CONVERSA (E1).
 //
-// Divisão de trabalho com `@atende/core/atendimento/filas`: a decisão é lá e é
+// Divisão de trabalho com `@mensvra/core/atendimento/filas`: a decisão é lá e é
 // pura (quem recebe, até quando, se a fila está aberta); aqui é só o I/O que
 // alimenta essa decisão e o que grava o resultado. Nenhuma regra de escolha de
 // atendente ou de contagem de prazo é reimplementada neste arquivo — se alguma
@@ -14,7 +14,7 @@
 // `findFirst` simplesmente não acha, e a mensagem de erro é explícita.
 //
 // Zod: a borda (payload da server action, payload do job) valida com os schemas
-// de `@atende/core` — `packages/db` não tem zod como dependência direta de
+// de `@mensvra/core` — `packages/db` não tem zod como dependência direta de
 // propósito. O único dado de tenant em formato livre que passa por aqui é o
 // `Fila.horarioJson`, e ele é validado com `horarioFilaSchema`, o MESMO schema
 // que o núcleo usa para ler o expediente: expediente que o roteador não
@@ -29,7 +29,7 @@ import {
   type FilaParaRoteamento,
   type MembroParaRoteamento,
   type SituacaoPrazo,
-} from "@atende/core";
+} from "@mensvra/core";
 import type { EstadoConversa } from "@prisma/client";
 
 import { Prisma } from "../client";

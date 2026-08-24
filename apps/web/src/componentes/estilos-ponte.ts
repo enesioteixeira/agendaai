@@ -7,7 +7,7 @@
 // O botão "Entrar" do login era um retângulo quase preto sobre navy quase preto.
 //
 // Trocar os literais por `var(--token)` conserta todas essas telas de uma vez,
-// sem reescrever markup nenhum. A migração para o chassi (`@atende/ui`)
+// sem reescrever markup nenhum. A migração para o chassi (`@mensvra/ui`)
 // acontece tela a tela em seguida — e cada tela migrada deixa de importar
 // daqui.
 //

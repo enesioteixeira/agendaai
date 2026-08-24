@@ -19,7 +19,7 @@
 
 import { useActionState, useState } from "react";
 
-import { Botao, Icone, Modal } from "@atende/ui";
+import { Botao, Icone, Modal } from "@mensvra/ui";
 
 import { transferirConversaAction, type EstadoAtendimento } from "@/modules/atendimento/actions";
 

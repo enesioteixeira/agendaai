@@ -3,7 +3,7 @@
 // interface não expõe template (restrição ESTRUTURAL, regra inviolável 12):
 // este conector só responde conversas iniciadas pelo cliente.
 
-import type { MensagemInboundNormalizada, MensagemOutbound } from "@atende/core";
+import type { MensagemInboundNormalizada, MensagemOutbound } from "@mensvra/core";
 import type { CapacidadesCanal, Conector } from "../tipos";
 import { botoesParaListaNumerada } from "../degradacao";
 import { type WAMessage, type WASocket } from "./socket";

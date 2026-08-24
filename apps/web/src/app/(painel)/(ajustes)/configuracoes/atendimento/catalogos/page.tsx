@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { listarEtiquetas, listarMotivosEncerramento, runWithTenant } from "@atende/db";
-import { Badge, EstadoVazio } from "@atende/ui";
+import { listarEtiquetas, listarMotivosEncerramento, runWithTenant } from "@mensvra/db";
+import { Badge, EstadoVazio } from "@mensvra/ui";
 
 import { BotaoArquivar } from "@/modules/atendimento/BotaoArquivar";
 import { FormEtiqueta, FormMotivo } from "@/modules/atendimento/FormsDoCatalogo";

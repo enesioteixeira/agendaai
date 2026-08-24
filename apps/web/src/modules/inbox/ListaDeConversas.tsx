@@ -1,5 +1,5 @@
-import { listarInbox, runWithTenant } from "@atende/db";
-import { Badge, EstadoVazio, Icone, formatarRelativo } from "@atende/ui";
+import { listarInbox, runWithTenant } from "@mensvra/db";
+import { Badge, EstadoVazio, Icone, formatarRelativo } from "@mensvra/ui";
 
 import { FiltrosDaInbox } from "./FiltrosDaInbox";
 import { filtroDeConsulta, montarQuery, type FiltrosDaInbox as Filtros } from "./filtros";
@@ -16,7 +16,7 @@ import { CANAIS, ESTADOS, PRAZOS, type EstadoConversa, type TipoCanal } from "./
  * cliente; um layout custaria perder o filtro na URL.
  *
  * A CONSULTA NÃO MORA MAIS AQUI. Antes esta tela montava o próprio `findMany`;
- * agora chama `listarInbox` de `@atende/db`, que traz fila, prazo e "não lidas"
+ * agora chama `listarInbox` de `@mensvra/db`, que traz fila, prazo e "não lidas"
  * sem N+1 e — o que importa — calcula a situação do prazo com `situacaoDoPrazo`
  * do núcleo. Um segundo lugar decidindo o que é "perto de estourar" daria duas
  * respostas para a mesma conversa: a da lista e a do relatório.

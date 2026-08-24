@@ -11,8 +11,8 @@
 // responder — um processamento lento aqui não fica lento, fica DUPLICADO.
 
 import { NextResponse, type NextRequest } from "next/server";
-import { lerWebhookMeta, assinaturaMetaConfere } from "@atende/canais";
-import { gravarEventoCanal, resolverCanalPorIdentificador } from "@atende/db";
+import { lerWebhookMeta, assinaturaMetaConfere } from "@mensvra/canais";
+import { gravarEventoCanal, resolverCanalPorIdentificador } from "@mensvra/db";
 
 /**
  * Handshake de assinatura do webhook.

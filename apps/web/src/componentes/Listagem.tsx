@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { EstadoVazio, type NomeDeIcone } from "@atende/ui";
+import { EstadoVazio, type NomeDeIcone } from "@mensvra/ui";
 
 /**
  * Listagem que troca de FORMA conforme a largura: cartões no celular, tabela no

@@ -8,7 +8,7 @@ import {
   paraUtc,
   adicionarMinutos,
   type IntervaloDia,
-} from "@atende/core";
+} from "@mensvra/core";
 import { prisma } from "../client";
 import { runWithTenant } from "../tenancy";
 import { resolverEmpresaPorSlug, type EmpresaResolvida } from "../resolver-slug";

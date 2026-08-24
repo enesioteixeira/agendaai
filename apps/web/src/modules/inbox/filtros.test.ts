@@ -1,10 +1,10 @@
 // O que este teste protege é a TRADUÇÃO entre a URL e o `FiltroInbox` de
-// `@atende/db`. É o ponto onde um engano não aparece na tela: a inbox mostra uma
+// `@mensvra/db`. É o ponto onde um engano não aparece na tela: a inbox mostra uma
 // lista plausível, com o recorte errado, e o operador conclui que a fila está
 // vazia quando ela só está escondida atrás de um parâmetro.
 //
 // Não testa a ordenação por prazo nem o cálculo de `situacaoDoPrazo`: os dois são
-// de `@atende/db` e de `@atende/core`, já cobertos lá. Repetir aqui daria
+// de `@mensvra/db` e de `@mensvra/core`, já cobertos lá. Repetir aqui daria
 // impressão de cobertura e travaria a evolução do núcleo em asserções duplicadas.
 
 import { describe, expect, it } from "vitest";

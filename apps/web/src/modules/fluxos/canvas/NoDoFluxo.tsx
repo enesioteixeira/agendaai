@@ -3,8 +3,8 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { memo } from "react";
 
-import { FAMILIA_DO_NO, ROTULO_DE_TIPO } from "@atende/core/fluxo";
-import { Icone, cn } from "@atende/ui";
+import { FAMILIA_DO_NO, ROTULO_DE_TIPO } from "@mensvra/core/fluxo";
+import { Icone, cn } from "@mensvra/ui";
 
 import { useAnalise } from "./contexto";
 import { ICONE_DO_TIPO, VAR_DA_FAMILIA, type DadosDoNo } from "./tipos";

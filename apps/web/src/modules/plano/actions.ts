@@ -4,7 +4,7 @@
 // Padrão do repo: sessão → escopo → Zod → runWithTenant → revalidatePath.
 //
 // A regra de quando a troca vale NÃO mora aqui. Ela está em `decidirTroca`
-// (núcleo, sem banco) e é aplicada em `solicitarTrocaDePlano` (`@atende/db`).
+// (núcleo, sem banco) e é aplicada em `solicitarTrocaDePlano` (`@mensvra/db`).
 // Estas actions só carregam sessão, escopo e borda — repetir a decisão aqui
 // criaria uma segunda opinião sobre dinheiro, que é a pior coisa que uma tela
 // pode ter: ela diria "agendado para 10/09" e o servidor faria outra coisa.
@@ -12,13 +12,13 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { temEscopo, type SessaoPayload } from "@atende/core";
+import { temEscopo, type SessaoPayload } from "@mensvra/core";
 import {
   cancelarTrocaPendente,
   runWithTenant,
   solicitarTrocaDePlano,
   type ResultadoDaTroca,
-} from "@atende/db";
+} from "@mensvra/db";
 
 import { lerSessao } from "@/lib/sessao";
 

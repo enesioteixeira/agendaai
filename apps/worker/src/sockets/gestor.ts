@@ -5,8 +5,8 @@
 // 30s). QR de pareamento: cifrado em Canal.configCifrada + status=pareando —
 // o painel decifra e exibe.
 
-import { crypto as cryptoCore, type MensagemOutbound } from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
+import { crypto as cryptoCore, type MensagemOutbound } from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
 import {
   montarAuthState,
   baixarMidiaBaileys,
@@ -16,7 +16,7 @@ import {
   normalizarInboundBaileys,
   type WASocket,
   type Conector,
-} from "@atende/canais";
+} from "@mensvra/canais";
 import QRCode from "qrcode";
 import { criarArmazenamentoAuthPg, limparAuthState } from "./auth-state-pg.js";
 import { listarCanaisBaileys } from "../consumers/plataforma.js";

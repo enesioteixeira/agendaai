@@ -1,7 +1,7 @@
 "use client";
 
-import { FAMILIA_DO_NO, ROTULO_DE_TIPO, type TipoNo } from "@atende/core/fluxo";
-import { Icone } from "@atende/ui";
+import { FAMILIA_DO_NO, ROTULO_DE_TIPO, type TipoNo } from "@mensvra/core/fluxo";
+import { Icone } from "@mensvra/ui";
 
 import { EXPLICACAO_DO_TIPO, ICONE_DO_TIPO, NOME_DA_FAMILIA, VAR_DA_FAMILIA } from "./tipos";
 

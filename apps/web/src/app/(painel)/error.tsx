@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { Botao, EstadoVazio } from "@atende/ui";
+import { Botao, EstadoVazio } from "@mensvra/ui";
 
 /**
  * Boundary do painel. Diferente do global, este roda DENTRO do layout — a

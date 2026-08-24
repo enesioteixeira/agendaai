@@ -58,7 +58,7 @@ jobs:
         run: pnpm db:generate
 
       - name: Aplicar migrations no Postgres efêmero
-        run: pnpm --filter @atende/db exec prisma migrate deploy
+        run: pnpm --filter @mensvra/db exec prisma migrate deploy
 
       - name: Typecheck
         run: pnpm typecheck

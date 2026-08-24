@@ -1,4 +1,4 @@
-// Porta pública do @atende/db. prismaSemTenant NÃO é exportado daqui —
+// Porta pública do @mensvra/db. prismaSemTenant NÃO é exportado daqui —
 // quem precisa dele importa ./unsafe explicitamente (e o lint decide se pode).
 
 export { prisma, Prisma, type PrismaTenant } from "./client";

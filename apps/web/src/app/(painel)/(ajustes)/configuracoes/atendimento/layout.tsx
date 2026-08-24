@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 
-import { temEscopo } from "@atende/core";
-import { EstadoVazio } from "@atende/ui";
+import { temEscopo } from "@mensvra/core";
+import { EstadoVazio } from "@mensvra/ui";
 
 import { CabecalhoDaTela } from "@/componentes/CabecalhoDaTela";
 import { AbasDaConfiguracao } from "@/modules/atendimento/AbasDaConfiguracao";

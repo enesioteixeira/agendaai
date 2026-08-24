@@ -1,4 +1,4 @@
-import type { GrafoDeFluxo } from "@atende/core/fluxo";
+import type { GrafoDeFluxo } from "@mensvra/core/fluxo";
 
 /**
  * O FLUXO QUE APARECE NUM EDITOR VAZIO.

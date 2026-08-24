@@ -871,7 +871,7 @@ model VersaoAgente {
   numero           Int
   status           StatusVersaoAgente @default(rascunho)
   /// System prompt escrito pelo tenant. Entra no turno dentro de moldura
-  /// anti-injection — ver MOLDURA_DE_DADOS_NO_SYSTEM em @atende/core.
+  /// anti-injection — ver MOLDURA_DE_DADOS_NO_SYSTEM em @mensvra/core.
   persona          String
   provedor         String             @default("anthropic")
   modelo           String?
@@ -904,7 +904,7 @@ model IntegracaoExterna {
   empresaId            String
   categoria            CategoriaIntegracao
   /// mensvra_erp | sankhya | omie | ploomes | asaas… — string livre porque o
-  /// catálogo de drivers vive em @atende/integracoes e cresce sem migration.
+  /// catálogo de drivers vive em @mensvra/integracoes e cresce sem migration.
   tipo                 String
   nome                 String
   credenciaisCifradas  String
@@ -1484,7 +1484,7 @@ model DpaAceite {
 // gesto transformaria um fluxo de 80 nós numa escrita de centenas de KB por
 // segundo. Em tabela, mover um nó é um UPDATE de duas colunas. O JSON continua
 // existindo onde ele é bom — dentro de `NoFluxo.config`, que é polimórfico por
-// tipo e validado por discriminated union do Zod (@atende/core).
+// tipo e validado por discriminated union do Zod (@mensvra/core).
 // ═══════════════════════════════════════════════════════════════════════════
 
 model FluxoArvore {
@@ -1539,7 +1539,7 @@ model NoFluxo {
   /// ao diff entre versões. Não usar o `id` para isso — ele muda ao duplicar.
   chave     String
   tipo      TipoNoFluxo
-  /// Discriminated union por `tipo`, validada em @atende/core antes de gravar.
+  /// Discriminated union por `tipo`, validada em @mensvra/core antes de gravar.
   /// Config inválida não publica — a validação é na ESCRITA, não na execução.
   config    Json        @default("{}")
   /// Posição no canvas. Inteiro: a grade é de 8px e não existe meio pixel.

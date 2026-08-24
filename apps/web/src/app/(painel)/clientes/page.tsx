@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
-import { temEscopo } from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
-import { Badge, EstadoVazio, formatarData, formatarTelefone } from "@atende/ui";
+import { temEscopo } from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
+import { Badge, EstadoVazio, formatarData, formatarTelefone } from "@mensvra/ui";
 
 import { CabecalhoDaTela } from "@/componentes/CabecalhoDaTela";
 import { Listagem } from "@/componentes/Listagem";

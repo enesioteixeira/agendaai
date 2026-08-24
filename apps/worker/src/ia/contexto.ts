@@ -12,8 +12,8 @@ import {
   versaoAusente,
   versaoQueAtende,
   type MensagemHistorico,
-} from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
+} from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
 
 const { decifrarSegredo } = cryptoCore;
 

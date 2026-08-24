@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { FaixaDeKpis, Icone, formatarMoeda, formatarNumero } from "@atende/ui";
+import { FaixaDeKpis, Icone, formatarMoeda, formatarNumero } from "@mensvra/ui";
 
 import { GraficoDeBarras } from "@/componentes/graficos";
 import { centavosParaTexto } from "@/lib/moeda";

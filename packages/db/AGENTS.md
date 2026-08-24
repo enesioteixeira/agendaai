@@ -9,7 +9,7 @@ A **única porta para o banco** (Neon Postgres). Exporta o Prisma Client com a e
 ## Contratos
 
 - `prisma` (client com tenancy), `runWithTenant(ctx, fn)`, `contextoTenantAtual()` — `src/index.ts`.
-- `prismaSemTenant` — **só** via `@atende/db/unsafe`, sob allowlist de lint (doc 09 §3.2).
+- `prismaSemTenant` — **só** via `@mensvra/db/unsafe`, sob allowlist de lint (doc 09 §3.2).
 - O desenho canônico do schema é `docs/02-modelo-de-dados.md` — o `schema.prisma` o materializa por bloco do roadmap.
 
 ## Invariantes
@@ -34,10 +34,10 @@ Importa: `@prisma/client`, `@prisma/adapter-pg`, `pg`. Importado por: `apps/web`
 ## Comandos
 
 ```bash
-pnpm --filter @atende/db generate    # prisma generate
-pnpm --filter @atende/db migrate     # prisma migrate dev
-pnpm --filter @atende/db test        # vitest (isolamento exige DATABASE_URL_TEST)
-pnpm --filter @atende/db typecheck
+pnpm --filter @mensvra/db generate    # prisma generate
+pnpm --filter @mensvra/db migrate     # prisma migrate dev
+pnpm --filter @mensvra/db test        # vitest (isolamento exige DATABASE_URL_TEST)
+pnpm --filter @mensvra/db typecheck
 ```
 
 ## Armadilha crítica — AsyncLocalStorage + PrismaPromise lazy
@@ -53,7 +53,7 @@ Os 13 arquivos de teste abrem com `describe.skipIf(!DATABASE_URL_TEST)`. Sem a v
 **Antes de mexer em `client.ts`, `tenancy.ts` ou no schema:**
 
 ```bash
-EXIGIR_DB_TEST=1 pnpm --filter @atende/db test
+EXIGIR_DB_TEST=1 pnpm --filter @mensvra/db test
 ```
 
 `src/exigencia.test.ts` transforma a ausência da variável em falha vermelha, e recusa `DATABASE_URL_TEST` apontando para o banco de desenvolvimento — os testes criam e apagam tenants, e este projeto já teve um incidente de banco resetado por comando rodado no lugar errado.

@@ -13,9 +13,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { grafoSchema, podePublicar, validarGrafo, type GrafoDeFluxo } from "@atende/core/fluxo";
-import { temEscopo, type SessaoPayload } from "@atende/core";
-import { criarFluxo, gravarGrafo, publicarVersao, runWithTenant } from "@atende/db";
+import { grafoSchema, podePublicar, validarGrafo, type GrafoDeFluxo } from "@mensvra/core/fluxo";
+import { temEscopo, type SessaoPayload } from "@mensvra/core";
+import { criarFluxo, gravarGrafo, publicarVersao, runWithTenant } from "@mensvra/db";
 
 import { lerSessao } from "@/lib/sessao";
 
@@ -74,7 +74,7 @@ export async function salvarGrafoAction(entrada: {
     }
 
     // A gravação — inclusive a tradução chave↔id e a recusa de versão
-    // publicada — mora em `@atende/db`, com e2e contra Postgres em cima. Aqui
+    // publicada — mora em `@mensvra/db`, com e2e contra Postgres em cima. Aqui
     // ficam só sessão, escopo e validação de borda.
     await runWithTenant({ empresaId: sessao.empresaId, usuarioId: sessao.usuarioId }, () =>
       gravarGrafo(id.data, p.data),
@@ -113,7 +113,7 @@ export async function criarFluxoAction(
  *
  * Grava antes de publicar porque publicar um desenho diferente do que está na
  * tela seria a surpresa mais cara possível. O congelamento e a cópia para o
- * rascunho seguinte moram em `@atende/db`.
+ * rascunho seguinte moram em `@mensvra/db`.
  */
 export async function publicarVersaoAction(entrada: {
   versaoId: string;

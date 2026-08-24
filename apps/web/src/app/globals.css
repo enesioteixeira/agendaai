@@ -34,7 +34,7 @@
    O TEMA ESCURO É O PADRÃO — ver `src/componentes/tema.ts`, que decide `escuro`
    quando não há preferência gravada. O portador do tema é a classe `.dark` no
    `<html>`: é o que `@custom-variant dark` (acima) e o `chassi.css` de
-   `@atende/ui` leem. Inverter o par (escuro em `:root`, claro numa classe)
+   `@mensvra/ui` leem. Inverter o par (escuro em `:root`, claro numa classe)
    exigiria reescrever o chassi para ficar no mesmo lugar visual, sem ganho.
    ========================================================================== */
 
@@ -207,7 +207,7 @@
      fonte não chegar, o texto cai numa família próxima em métrica, não em Times.
 
      `--fonte` continua existindo e apontando para a interface: é o nome que o
-     `chassi.css` de `@atende/ui` já lê, e renomeá-lo lá dentro seria mexer numa
+     `chassi.css` de `@mensvra/ui` já lê, e renomeá-lo lá dentro seria mexer numa
      cópia adaptada por motivo cosmético.
 
      Os NOMES SÃO DOIS DE PROPÓSITO. O `next/font` escreve `--ff-*` numa classe

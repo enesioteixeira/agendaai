@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 
-import { Icone, cn, type NomeDeIcone } from '@atende/ui'
+import { Icone, cn, type NomeDeIcone } from '@mensvra/ui'
 
 /**
  * A ESPINHA — a navegação de primeiro nível, em 60px.

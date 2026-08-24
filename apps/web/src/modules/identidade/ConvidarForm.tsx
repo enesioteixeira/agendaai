@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 
-import { Botao } from "@atende/ui";
+import { Botao } from "@mensvra/ui";
 
 import { Campo, Entrada, ErroDoFormulario, Selecao } from "@/componentes/Campo";
 

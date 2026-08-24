@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
 
-import { cn } from "@atende/ui";
+import { cn } from "@mensvra/ui";
 
 /**
  * OS CAMPOS DE FORMULÁRIO — escritos do zero, para este produto.

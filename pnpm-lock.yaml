@@ -20,22 +20,22 @@ importers:
 
   apps/web:
     dependencies:
-      '@atende/armazenamento':
+      '@mensvra/armazenamento':
         specifier: workspace:*
         version: link:../../packages/armazenamento
-      '@atende/canais':
+      '@mensvra/canais':
         specifier: workspace:*
         version: link:../../packages/canais
-      '@atende/core':
+      '@mensvra/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@atende/db':
+      '@mensvra/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@atende/dinheiro':
+      '@mensvra/dinheiro':
         specifier: workspace:*
         version: link:../../packages/dinheiro
-      '@atende/ui':
+      '@mensvra/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@xyflow/react':
@@ -84,19 +84,19 @@ importers:
 
   apps/worker:
     dependencies:
-      '@atende/armazenamento':
+      '@mensvra/armazenamento':
         specifier: workspace:*
         version: link:../../packages/armazenamento
-      '@atende/canais':
+      '@mensvra/canais':
         specifier: workspace:*
         version: link:../../packages/canais
-      '@atende/core':
+      '@mensvra/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@atende/db':
+      '@mensvra/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@atende/ia':
+      '@mensvra/ia':
         specifier: workspace:*
         version: link:../../packages/ia
       '@whiskeysockets/baileys':
@@ -133,7 +133,7 @@ importers:
 
   packages/armazenamento:
     dependencies:
-      '@atende/core':
+      '@mensvra/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -149,7 +149,7 @@ importers:
 
   packages/canais:
     dependencies:
-      '@atende/core':
+      '@mensvra/core':
         specifier: workspace:*
         version: link:../core
       '@whiskeysockets/baileys':
@@ -189,7 +189,7 @@ importers:
 
   packages/db:
     dependencies:
-      '@atende/core':
+      '@mensvra/core':
         specifier: workspace:*
         version: link:../core
       '@prisma/adapter-pg':
@@ -238,7 +238,7 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^0.109.0
         version: 0.109.1(zod@3.25.76)
-      '@atende/core':
+      '@mensvra/core':
         specifier: workspace:*
         version: link:../core
       '@google/genai':
@@ -276,7 +276,7 @@ importers:
 
   packages/ui:
     dependencies:
-      '@atende/dinheiro':
+      '@mensvra/dinheiro':
         specifier: workspace:*
         version: link:../dinheiro
     devDependencies:

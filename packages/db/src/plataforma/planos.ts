@@ -31,7 +31,7 @@ import {
   type DecisaoDeTroca,
   type ExcessoDePlano,
   type PlanoComparavel,
-} from "@atende/core";
+} from "@mensvra/core";
 
 import { prisma } from "../client";
 import { contextoTenantAtual } from "../tenancy";

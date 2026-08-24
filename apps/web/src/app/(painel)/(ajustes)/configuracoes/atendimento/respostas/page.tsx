@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { listarFilas, listarRespostasRapidas, runWithTenant } from "@atende/db";
-import { Badge, EstadoVazio } from "@atende/ui";
+import { listarFilas, listarRespostasRapidas, runWithTenant } from "@mensvra/db";
+import { Badge, EstadoVazio } from "@mensvra/ui";
 
 import { GatilhoRevelavel, PainelRevelavel, Revelavel } from "@/componentes/Revelavel";
 import { BotaoArquivar } from "@/modules/atendimento/BotaoArquivar";

@@ -4,7 +4,7 @@
 // usa prismaSemTenant interno a packages/db (allowlist doc 09 §3.2).
 
 import { prismaSemTenant } from "../unsafe";
-import { verificarSenha, hashSenha, type SessaoPayload, type LoginInput } from "@atende/core";
+import { verificarSenha, hashSenha, type SessaoPayload, type LoginInput } from "@mensvra/core";
 
 // Hash-isca para e-mail inexistente: sem ele, o login de e-mail desconhecido
 // retornaria em ~0ms vs ~100ms do argon2 — um relógio distingue quais e-mails

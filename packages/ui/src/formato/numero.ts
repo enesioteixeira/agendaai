@@ -1,4 +1,4 @@
-import { Dinheiro, dinheiro, escalaDerivada, formatarBRL } from '@atende/dinheiro'
+import { Dinheiro, dinheiro, escalaDerivada, formatarBRL } from '@mensvra/dinheiro'
 
 /**
  * NÚMEROS EM pt-BR.
@@ -16,7 +16,7 @@ import { Dinheiro, dinheiro, escalaDerivada, formatarBRL } from '@atende/dinheir
  *    se pode reintroduzir float.
  *
  * O agrupamento de milhar é feito à mão, sobre o texto exato, pelo mesmo motivo que
- * `@atende/dinheiro` o faz: `Intl.NumberFormat` recebe `number`.
+ * `@mensvra/dinheiro` o faz: `Intl.NumberFormat` recebe `number`.
  */
 
 /** O que se imprime no lugar de um valor que não existe. Nunca uma célula em branco. */
@@ -63,7 +63,7 @@ export function formatarNumero(valor: number, casas = 0): string {
  *
  * Sem `casas`, respeita a escala do valor — `formatarMoeda('5.4990')` devolve
  * `R$ 5,4990`, e não um arredondamento silencioso. Com `casas` menor que a escala,
- * `@atende/dinheiro` LEVANTA erro em vez de mostrar na tela um número diferente
+ * `@mensvra/dinheiro` LEVANTA erro em vez de mostrar na tela um número diferente
  * do que está gravado; quem quer arredondar arredonda antes, de propósito.
  */
 export function formatarMoeda(valor: Dinheiro | string | null | undefined, casas?: number): string {

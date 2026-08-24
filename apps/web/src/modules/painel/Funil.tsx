@@ -1,6 +1,6 @@
 "use client";
 
-import { formatarNumero } from "@atende/ui";
+import { formatarNumero } from "@mensvra/ui";
 
 /**
  * O FUNIL COM OS VAZAMENTOS VISÍVEIS — o desenho que o produto vende.

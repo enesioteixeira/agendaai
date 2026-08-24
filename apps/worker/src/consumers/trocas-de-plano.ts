@@ -16,7 +16,7 @@
 // linha desse estado, sob a mesma condição, então uma entrega dupla não aplica
 // a troca duas vezes.
 
-import { aplicarTrocasVencidas } from "@atende/db";
+import { aplicarTrocasVencidas } from "@mensvra/db";
 import type PgBoss from "pg-boss";
 
 import { FILAS, obterFila } from "../fila.js";

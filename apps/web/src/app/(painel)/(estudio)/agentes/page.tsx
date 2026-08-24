@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { temEscopo, crypto as cryptoCore } from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
-import { Badge, EstadoVazio, Icone, formatarDataHora } from "@atende/ui";
+import { temEscopo, crypto as cryptoCore } from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
+import { Badge, EstadoVazio, Icone, formatarDataHora } from "@mensvra/ui";
 
 import { CabecalhoDaTela } from "@/componentes/CabecalhoDaTela";
 import { GatilhoRevelavel, PainelRevelavel, Revelavel } from "@/componentes/Revelavel";

@@ -19,7 +19,7 @@
 
 import { useState, useTransition } from "react";
 
-import { Badge, Botao, Confirmar, Icone } from "@atende/ui";
+import { Badge, Botao, Confirmar, Icone } from "@mensvra/ui";
 
 import { desistirDaTrocaAction, trocarDePlanoAction } from "./actions";
 

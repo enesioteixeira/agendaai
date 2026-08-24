@@ -3,7 +3,7 @@
 // daquele projeto: prompt, tools e execucao de tool chegam por parametro.
 
 import Anthropic from "@anthropic-ai/sdk";
-import type { OpcoesResponder, RespostaAgente, ToolDoTurno } from "@atende/core";
+import type { OpcoesResponder, RespostaAgente, ToolDoTurno } from "@mensvra/core";
 
 import { TIMEOUT_IA_MS } from "./http";
 

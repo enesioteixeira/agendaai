@@ -13,8 +13,8 @@ import {
   temEscopo,
   crypto as cryptoCore,
   type SessaoPayload,
-} from "@atende/core";
-import { prisma, runWithTenant, transferirConversa } from "@atende/db";
+} from "@mensvra/core";
+import { prisma, runWithTenant, transferirConversa } from "@mensvra/db";
 import { lerSessao } from "@/lib/sessao";
 
 const { cifrarSegredo } = cryptoCore;
@@ -83,7 +83,7 @@ export async function assumirConversaAction(
 // `"use server"` publica cada export como ENDPOINT, então deixar a versão sem
 // motivo no ar seria manter aberto exatamente o caminho que a regra nova fecha —
 // bastaria um POST montado à mão para encerrar sem motivo e cegar o relatório do
-// mês. A versão nova delega a `encerrarConversa` de `@atende/db`, que exige
+// mês. A versão nova delega a `encerrarConversa` de `@mensvra/db`, que exige
 // motivo ATIVO e DO TENANT, recusa reencerramento e preserva `encerradaEm`.
 
 /**
@@ -189,7 +189,7 @@ export async function devolverConversaAction(
  *
  * Exige `atendimento:supervisionar`, e não `responder`: mover o trabalho de
  * outra pessoa é a definição do escopo. A regra, a validação do destino e a
- * trilha moram em `transferirConversa` (`@atende/db`), com e2e em cima — aqui
+ * trilha moram em `transferirConversa` (`@mensvra/db`), com e2e em cima — aqui
  * ficam sessão, escopo e borda.
  */
 const transferirSchema = z.object({

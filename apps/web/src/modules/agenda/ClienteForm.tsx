@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { Botao } from "@atende/ui";
+import { Botao } from "@mensvra/ui";
 
 import {
   Campo,

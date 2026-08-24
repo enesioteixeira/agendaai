@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { Badge, EstadoVazio, Icone, formatarMoeda, formatarNumero, formatarRelativo } from "@atende/ui";
+import { Badge, EstadoVazio, Icone, formatarMoeda, formatarNumero, formatarRelativo } from "@mensvra/ui";
 
 import { centavosParaTexto } from "@/lib/moeda";
 

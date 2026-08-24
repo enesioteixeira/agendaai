@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { cn } from "@atende/ui";
+import { cn } from "@mensvra/ui";
 
 /**
  * As três telas da configuração do atendimento, como abas de navegação.

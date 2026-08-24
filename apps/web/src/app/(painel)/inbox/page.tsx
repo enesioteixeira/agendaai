@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
-import { temEscopo } from "@atende/core";
-import { cargaDoTime, esperaPorFila, listarFilas, runWithTenant } from "@atende/db";
-import { EstadoVazio, Icone } from "@atende/ui";
+import { temEscopo } from "@mensvra/core";
+import { cargaDoTime, esperaPorFila, listarFilas, runWithTenant } from "@mensvra/db";
+import { EstadoVazio, Icone } from "@mensvra/ui";
 
 import { PainelDoTime } from "@/modules/inbox/PainelDoTime";
 import { PulsoDaInbox } from "@/modules/inbox/PulsoDaInbox";

@@ -1,4 +1,4 @@
-import { dinheiro } from '@atende/dinheiro'
+import { dinheiro } from '@mensvra/dinheiro'
 import { describe, expect, it } from 'vitest'
 
 import {

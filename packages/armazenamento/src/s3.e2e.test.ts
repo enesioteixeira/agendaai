@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chaveDeMidia } from "@atende/core";
+import { chaveDeMidia } from "@mensvra/core";
 
 import { criarArmazenamentoS3, lerDoS3, TAMANHO_MAXIMO_BYTES, type ConfigS3 } from "./s3";
 

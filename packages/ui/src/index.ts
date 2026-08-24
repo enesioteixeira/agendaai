@@ -10,7 +10,7 @@
  *
  * A folha de estilo é um export à parte e precisa ser importada UMA vez pelo app:
  *
- *     import '@atende/ui/estilos.css'
+ *     import '@mensvra/ui/estilos.css'
  *
  * O pacote é TypeScript-fonte, sem passo de build — `apps/web` o compila via
  * `transpilePackages`. Regime de resolução `bundler`: **nenhum import relativo leva

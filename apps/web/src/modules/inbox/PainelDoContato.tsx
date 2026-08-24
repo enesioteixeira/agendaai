@@ -1,4 +1,4 @@
-import { Badge, formatarData, formatarTelefone } from "@atende/ui";
+import { Badge, formatarData, formatarTelefone } from "@mensvra/ui";
 
 /**
  * A coluna 3: quem está do outro lado.

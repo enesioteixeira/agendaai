@@ -21,8 +21,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "@xyflow/react/dist/style.css";
 import "./fluxo.css";
 
-import { FAMILIA_DO_NO, type GrafoDeFluxo, type TipoNo } from "@atende/core/fluxo";
-import { Botao } from "@atende/ui";
+import { FAMILIA_DO_NO, type GrafoDeFluxo, type TipoNo } from "@mensvra/core/fluxo";
+import { Botao } from "@mensvra/ui";
 
 import { FaixaDeValidacao } from "./FaixaDeValidacao";
 import { NoDoFluxo } from "./NoDoFluxo";

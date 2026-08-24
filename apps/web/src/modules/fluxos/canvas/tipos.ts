@@ -1,5 +1,5 @@
-import type { ConfigDoNo, FamiliaDeNo, ProblemaDeFluxo, TipoNo } from "@atende/core/fluxo";
-import type { NomeDeIcone } from "@atende/ui";
+import type { ConfigDoNo, FamiliaDeNo, ProblemaDeFluxo, TipoNo } from "@mensvra/core/fluxo";
+import type { NomeDeIcone } from "@mensvra/ui";
 
 /**
  * A PONTE ENTRE O DOMÍNIO E O CANVAS.

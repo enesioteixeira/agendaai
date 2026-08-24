@@ -17,7 +17,7 @@
 // que estoura passa a receber reentregas em laço — e depois é desativado por
 // eles.
 
-import type { MensagemInboundNormalizada, OrigemDoLead } from "@atende/core";
+import type { MensagemInboundNormalizada, OrigemDoLead } from "@mensvra/core";
 import type { StatusEntrega } from "../baileys/acks";
 import type { TipoCanalMeta } from "./tipos";
 

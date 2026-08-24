@@ -1,4 +1,4 @@
-import type { ToolDoTurno } from "@atende/core";
+import type { ToolDoTurno } from "@mensvra/core";
 import { describe, expect, it } from "vitest";
 
 import { paraFunctionDeclarations } from "./gemini";

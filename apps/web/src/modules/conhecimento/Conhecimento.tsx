@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, EstadoVazio, Icone, formatarDataHora, formatarNumero } from "@atende/ui";
+import { Badge, EstadoVazio, Icone, formatarDataHora, formatarNumero } from "@mensvra/ui";
 
 /**
  * BASE DE CONHECIMENTO — o que o agente cita quando responde.

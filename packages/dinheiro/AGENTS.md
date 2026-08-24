@@ -25,13 +25,13 @@ Existe porque a **regra inviolável 16** manda guardar valor monetário em centa
 
 ## Dependências
 
-Nenhuma. Importado por: `@atende/ui` (`formato/numero.ts`) e, a partir da Fase F, pelo domínio de catálogo/pedidos/cobrança.
+Nenhuma. Importado por: `@mensvra/ui` (`formato/numero.ts`) e, a partir da Fase F, pelo domínio de catálogo/pedidos/cobrança.
 
 ## Comandos
 
 ```bash
-pnpm --filter @atende/dinheiro typecheck
-pnpm --filter @atende/dinheiro test
+pnpm --filter @mensvra/dinheiro typecheck
+pnpm --filter @mensvra/dinheiro test
 ```
 
 ## Estado atual

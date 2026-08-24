@@ -13,8 +13,8 @@ import {
   type ConfigDoNo,
   type GrafoDeFluxo,
   type ProblemaDeFluxo,
-} from "@atende/core/fluxo";
-import { Icone } from "@atende/ui";
+} from "@mensvra/core/fluxo";
+import { Icone } from "@mensvra/ui";
 
 import { CampoInterruptor, CampoNumero, CampoProsa, CampoSelecao, CampoTexto } from "@/componentes/campos";
 

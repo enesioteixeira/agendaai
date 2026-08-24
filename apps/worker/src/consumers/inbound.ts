@@ -5,9 +5,9 @@
 // morre em silêncio. Bloco 3: sem motores — conversa nova nasce em
 // fila_humano; árvore/IA chegam no Bloco 4.
 
-import type { ResultadoDeMidia } from "@atende/canais";
-import { chaveDeMidia, type MensagemInboundNormalizada } from "@atende/core";
-import { prisma, rotearConversa, runWithTenant } from "@atende/db";
+import type { ResultadoDeMidia } from "@mensvra/canais";
+import { chaveDeMidia, type MensagemInboundNormalizada } from "@mensvra/core";
+import { prisma, rotearConversa, runWithTenant } from "@mensvra/db";
 
 import { enfileirarTurnoIA } from "../ia/enfileirar.js";
 import { armazenamentoDeMidia } from "../midia/armazenamento.js";

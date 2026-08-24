@@ -19,7 +19,7 @@ Cada domínio segue o trio `schemas.ts` (Zod = contrato de Server Actions, `/api
 
 ## O que NUNCA fazer
 
-- Nunca importar `@atende/db`, `@atende/canais`, `apps/*` ou SDK de provedor.
+- Nunca importar `@mensvra/db`, `@mensvra/canais`, `apps/*` ou SDK de provedor.
 - Nunca duplicar tipo que um schema já define.
 - Nunca colocar lógica de domínio em componente React ou route handler — ela pertence aqui.
 
@@ -30,8 +30,8 @@ Importa: `zod` (só libs). Importado por: `apps/web`, `apps/worker`, `packages/c
 ## Comandos
 
 ```bash
-pnpm --filter @atende/core typecheck
-pnpm --filter @atende/core test
+pnpm --filter @mensvra/core typecheck
+pnpm --filter @mensvra/core test
 ```
 
 ## Nota de dependências

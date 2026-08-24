@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { podePublicar, type GrafoDeFluxo } from "@atende/core/fluxo";
-import { Badge, Botao } from "@atende/ui";
+import { podePublicar, type GrafoDeFluxo } from "@mensvra/core/fluxo";
+import { Badge, Botao } from "@mensvra/ui";
 
 import { EditorDeFluxo } from "./canvas/EditorDeFluxo";
 import { publicarVersaoAction, salvarGrafoAction } from "./actions";

@@ -6,7 +6,7 @@
 // contrato, não pode derrubar a timeline inteira — a conversa vale mais que o
 // anexo.
 //
-// Sem `zod` e sem importar valor de `@atende/core` de propósito: este módulo é
+// Sem `zod` e sem importar valor de `@mensvra/core` de propósito: este módulo é
 // lido por componente `"use client"`, e o barril do núcleo arrasta `node:crypto`
 // para o bundle do navegador (o mesmo aviso está em `vocabulario.ts`).
 

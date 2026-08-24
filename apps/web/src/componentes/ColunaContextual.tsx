@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 
-import { Icone, cn, type NomeDeIcone } from '@atende/ui'
+import { Icone, cn, type NomeDeIcone } from '@mensvra/ui'
 
 /**
  * A SEGUNDA COLUNA — o miolo de uma seção da espinha.

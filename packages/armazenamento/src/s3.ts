@@ -4,7 +4,7 @@
 // cliente. Os dois falam S3, então a promoção do ambiente é trocar endereço e
 // credencial — o código não sabe onde está.
 
-import type { Armazenamento, ArquivoGuardado, ArquivoParaGuardar } from "@atende/core";
+import type { Armazenamento, ArquivoGuardado, ArquivoParaGuardar } from "@mensvra/core";
 
 import { assinarRequisicao, codificarCaminho, type CredenciaisS3 } from "./assinatura";
 

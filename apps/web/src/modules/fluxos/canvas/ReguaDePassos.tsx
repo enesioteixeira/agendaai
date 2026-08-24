@@ -1,7 +1,7 @@
 "use client";
 
-import type { MedidaDePassos } from "@atende/core/fluxo";
-import { cn } from "@atende/ui";
+import type { MedidaDePassos } from "@mensvra/core/fluxo";
+import { cn } from "@mensvra/ui";
 
 /**
  * A RÉGUA DE PASSOS — a tese do produto virando instrumento.
@@ -19,7 +19,7 @@ import { cn } from "@atende/ui";
  *
  * PASSO É TURNO, NÃO SALTO. Nó `condicao` e nó `acao` custam zero: o cliente não
  * os percebe. Contá-los faria "otimizar o fluxo" virar "apagar condições", que
- * não melhora nada para ninguém. A conta mora em `medirPassos` (@atende/core),
+ * não melhora nada para ninguém. A conta mora em `medirPassos` (@mensvra/core),
  * junto com o teste que prende essa regra.
  */
 

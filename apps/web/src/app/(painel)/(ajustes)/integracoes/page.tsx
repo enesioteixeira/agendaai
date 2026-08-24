@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
-import { temEscopo } from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
-import { Badge, EstadoVazio, formatarDataHora } from "@atende/ui";
+import { temEscopo } from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
+import { Badge, EstadoVazio, formatarDataHora } from "@mensvra/ui";
 
 import { CabecalhoDaTela } from "@/componentes/CabecalhoDaTela";
 import { GatilhoRevelavel, PainelRevelavel, Revelavel } from "@/componentes/Revelavel";

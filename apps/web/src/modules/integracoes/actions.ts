@@ -10,8 +10,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { crypto as cryptoCore, temEscopo, type SessaoPayload } from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
+import { crypto as cryptoCore, temEscopo, type SessaoPayload } from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
 
 import { lerSessao } from "@/lib/sessao";
 

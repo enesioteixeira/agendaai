@@ -5,8 +5,8 @@ import {
   NOME_DO_DOMINIO,
   REGISTRY_DE_TOOLS,
   ROTULO_DA_FAIXA,
-} from "@atende/core/registry";
-import { Icone, cn } from "@atende/ui";
+} from "@mensvra/core/registry";
+import { Icone, cn } from "@mensvra/ui";
 
 import { CampoNumero, CampoProsa, CampoSelecao, CampoTexto } from "@/componentes/campos";
 

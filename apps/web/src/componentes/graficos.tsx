@@ -1,4 +1,4 @@
-import { cn } from "@atende/ui";
+import { cn } from "@mensvra/ui";
 
 /**
  * OS GRÁFICOS — SVG autoral, sem biblioteca.

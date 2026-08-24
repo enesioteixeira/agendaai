@@ -2,7 +2,7 @@
 // de packages/canais importa SDK de canal: esta é a fronteira anticorrupção.
 //
 // Os FORMATOS canônicos (inbound/outbound) são CONTRATO web↔worker e vivem
-// como schemas Zod em @atende/core/atendimento (regra 14) — aqui só se
+// como schemas Zod em @mensvra/core/atendimento (regra 14) — aqui só se
 // derivam/reexportam os tipos e se define a interface do conector.
 
 export type {
@@ -12,9 +12,9 @@ export type {
   MensagemInboundNormalizada,
   BotaoOutbound,
   MensagemOutbound,
-} from "@atende/core";
+} from "@mensvra/core";
 
-import type { MensagemInboundNormalizada, MensagemOutbound, TipoCanalCanonico } from "@atende/core";
+import type { MensagemInboundNormalizada, MensagemOutbound, TipoCanalCanonico } from "@mensvra/core";
 
 export type TipoMidia = "imagem" | "audio" | "video" | "documento";
 

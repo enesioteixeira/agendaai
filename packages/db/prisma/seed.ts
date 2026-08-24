@@ -5,7 +5,7 @@
 // este projeto já teve um incidente de comando rodado no lugar errado.
 //
 //   DATABASE_URL="postgresql://mensvra:devlocal@localhost:55432/mensvra_channel" \
-//     pnpm --filter @atende/db seed
+//     pnpm --filter @mensvra/db seed
 //
 // O catálogo de planos NÃO é dado de demonstração: sem ele não existe
 // assinatura, e sem assinatura não existe cobrança. Ele precisa existir em

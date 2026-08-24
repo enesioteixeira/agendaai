@@ -10,7 +10,7 @@ export const regraFronteiraUnsafe = {
     {
       patterns: [
         {
-          group: ["@atende/db/unsafe", "**/packages/db/src/unsafe*"],
+          group: ["@mensvra/db/unsafe", "**/packages/db/src/unsafe*"],
           message:
             "prismaSemTenant é lint-gated (regra inviolável 1). Allowlist: interno a packages/db e apps/worker/src/consumers/plataforma.ts — doc 09 §3.2.",
         },

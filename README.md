@@ -1,6 +1,6 @@
 # Mensvra Channel
 
-> O diretório e o repositório ainda se chamam `atende-ai` / `agendaai`. É de propósito: renomear arrasta Cloudflare Workers Builds junto, e a troca acontece quando o código sair da conta pessoal para a organização da empresa (`instant-empresa/adr/0011`).
+> O diretório passou a se chamar `mensvra-channel` e os packages, `@mensvra/*`, em 2026-08-23. **O repositório no GitHub ainda é `agendaai`** e o Worker do Cloudflare ainda é `atende-ai-web` — é de propósito: renomear arrasta o Workers Builds junto, e a troca acontece quando o código sair da conta pessoal para a organização da empresa (`instant-empresa/adr/0011`). Detalhe em `docs/11-adaptacoes-implementacao.md`.
 
 SaaS **multi-tenant** de **atendimento e venda por conversa** — WhatsApp, Instagram, Messenger, webchat, Telegram e e-mail numa caixa só, com agente de IA que atende, qualifica e entrega o lead pronto.
 

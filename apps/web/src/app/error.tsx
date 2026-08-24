@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { Botao } from "@atende/ui";
+import { Botao } from "@mensvra/ui";
 
 import { Simbolo } from "@/componentes/Marca";
 

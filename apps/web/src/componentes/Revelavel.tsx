@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useId, useState, type ReactNode } from "react";
 
-import { Botao, Icone, type NomeDeIcone } from "@atende/ui";
+import { Botao, Icone, type NomeDeIcone } from "@mensvra/ui";
 
 /**
  * REVELÁVEL — um painel que nasce fechado e abre por um botão que mora em

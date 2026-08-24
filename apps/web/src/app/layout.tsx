@@ -9,7 +9,7 @@ import "./globals.css";
 // que zera margem, borda e aparência de elementos nativos; carregado por último, ele
 // desfaria as regras do chassi (que tem a mesma especificidade de classe) e a tela
 // renderizaria sem borda nem espaçamento — parecendo estilo faltando, não ordem trocada.
-import "@atende/ui/estilos.css";
+import "@mensvra/ui/estilos.css";
 
 export const metadata: Metadata = {
   title: "Mensvra Channel",

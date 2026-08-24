@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { AlternadorDeTema } from "@/componentes/AlternadorDeTema";
 import { Espinha, type SecaoDaEspinha } from "@/componentes/Espinha";
 import { Simbolo } from "@/componentes/Marca";
-import { empresaDaSessao } from "@atende/db";
-import { Icone } from "@atende/ui";
+import { empresaDaSessao } from "@mensvra/db";
+import { Icone } from "@mensvra/ui";
 
 import { agendaHabilitada } from "@/lib/flags";
 import { lerSessao } from "@/lib/sessao";

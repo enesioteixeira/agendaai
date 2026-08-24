@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
-import { temEscopo } from "@atende/core";
-import { carregarVersao, runWithTenant } from "@atende/db";
+import { temEscopo } from "@mensvra/core";
+import { carregarVersao, runWithTenant } from "@mensvra/db";
 
 import { TelaDoEditor } from "@/modules/fluxos/TelaDoEditor";
 import { lerSessao } from "@/lib/sessao";

@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 
-import { definicaoDaTool } from "@atende/core/registry";
-import { Botao, Icone, cn } from "@atende/ui";
+import { definicaoDaTool } from "@mensvra/core/registry";
+import { Botao, Icone, cn } from "@mensvra/ui";
 
 import type { RascunhoDoAgente } from "./abas";
 

@@ -2,7 +2,7 @@
 
 import { useActionState, useState, type ReactNode } from "react";
 
-import { Badge, Icone, cn, formatarRelativo } from "@atende/ui";
+import { Badge, Icone, cn, formatarRelativo } from "@mensvra/ui";
 
 import {
   assumirConversaAction,

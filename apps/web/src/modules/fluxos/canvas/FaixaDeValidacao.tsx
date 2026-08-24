@@ -1,7 +1,7 @@
 "use client";
 
-import type { ProblemaDeFluxo } from "@atende/core/fluxo";
-import { Icone, cn } from "@atende/ui";
+import type { ProblemaDeFluxo } from "@mensvra/core/fluxo";
+import { Icone, cn } from "@mensvra/ui";
 
 /**
  * O QUE IMPEDE ESTE FLUXO DE IR AO AR.
@@ -13,7 +13,7 @@ import { Icone, cn } from "@atende/ui";
  * CADA PROBLEMA É CLICÁVEL e leva ao nó. A lista que diz "nó órfão" sem dizer
  * qual obriga a caçar, e num fluxo de quarenta caixas a caça é o trabalho todo.
  *
- * ERRO BLOQUEIA, AVISO NÃO. A separação está no `@atende/core`, junto com os
+ * ERRO BLOQUEIA, AVISO NÃO. A separação está no `@mensvra/core`, junto com os
  * testes: erro é o que deixaria uma conversa presa ou o cliente lendo "Olá !".
  * Aviso é o que provavelmente é engano — mas pode ser escolha, e o produto não
  * tem autoridade para decidir isso pelo tenant.

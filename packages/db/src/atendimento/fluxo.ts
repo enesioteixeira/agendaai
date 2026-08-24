@@ -1,6 +1,6 @@
 // Camada de dados do CONSTRUTOR DE FLUXO (doc 05 §3).
 //
-// Divisão de trabalho com `@atende/core/atendimento/fluxo`: a decisão é lá e é
+// Divisão de trabalho com `@mensvra/core/atendimento/fluxo`: a decisão é lá e é
 // pura — o que é um grafo válido, quantos turnos o cliente atravessa, como uma
 // condição se avalia. Aqui é só o I/O. Nenhuma regra de validação é
 // reimplementada neste arquivo; se alguma aparecer, ela nasceu no lugar errado.
@@ -28,7 +28,7 @@
 
 import { prisma } from "../client";
 
-import type { ArestaDeFluxo, GrafoDeFluxo, NoDeFluxo, TipoNo } from "@atende/core/fluxo";
+import type { ArestaDeFluxo, GrafoDeFluxo, NoDeFluxo, TipoNo } from "@mensvra/core/fluxo";
 
 export interface FluxoResumido {
   readonly id: string;

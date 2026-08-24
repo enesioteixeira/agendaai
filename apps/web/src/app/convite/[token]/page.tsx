@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { consultarConvite } from "@atende/db";
+import { consultarConvite } from "@mensvra/db";
 
 import { MolduraDeEntrada } from "@/componentes/MolduraDeEntrada";
 import { AceitarConviteForm } from "@/modules/identidade/AceitarConviteForm";

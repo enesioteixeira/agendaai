@@ -1,7 +1,7 @@
 /**
  * HUB DE INTEGRACOES DE RETAGUARDA — ERP e CRM.
  *
- * Camada anticorrupcao, no mesmo regime de `@atende/canais`: **nada fora deste
+ * Camada anticorrupcao, no mesmo regime de `@mensvra/canais`: **nada fora deste
  * pacote fala com API de ERP ou CRM**. O motor conversa com `ConectorERP`, e
  * qual sistema esta do outro lado e configuracao do tenant.
  *

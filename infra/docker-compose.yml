@@ -14,9 +14,9 @@ name: mensvra-channel
 #
 #   docker compose -f infra/docker-compose.yml up -d
 #   DATABASE_URL="postgresql://mensvra:devlocal@localhost:55432/mensvra_channel" \
-#     pnpm --filter @atende/db exec prisma migrate deploy
+#     pnpm --filter @mensvra/db exec prisma migrate deploy
 #   DATABASE_URL="postgresql://mensvra:devlocal@localhost:55432/mensvra_channel" \
-#     pnpm --filter @atende/db seed
+#     pnpm --filter @mensvra/db seed
 #
 # As portas são deslocadas de propósito (55432, e não 5432) para não colidir com
 # um Postgres de sistema nem com o compose de outro projeto na mesma máquina.

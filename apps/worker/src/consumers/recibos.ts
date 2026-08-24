@@ -1,9 +1,9 @@
 // Recibos de entrega (✓ → ✓✓ → lida) das mensagens que enviamos pelo Baileys.
 // As regras de "este recibo avança ou é ruído fora de ordem?" são puras e vivem
-// em @atende/canais (`acks.ts`); aqui fica só o encontro com o banco.
+// em @mensvra/canais (`acks.ts`); aqui fica só o encontro com o banco.
 
-import { deveAtualizarAck, statusDoRecibo, type StatusEntrega } from "@atende/canais";
-import { prisma, runWithTenant } from "@atende/db";
+import { deveAtualizarAck, statusDoRecibo, type StatusEntrega } from "@mensvra/canais";
+import { prisma, runWithTenant } from "@mensvra/db";
 
 export interface ReciboBruto {
   readonly idExterno: string;

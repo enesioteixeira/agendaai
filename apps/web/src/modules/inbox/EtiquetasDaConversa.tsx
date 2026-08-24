@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { Badge, Icone } from "@atende/ui";
+import { Badge, Icone } from "@mensvra/ui";
 
 import {
   aplicarEtiquetaAction,

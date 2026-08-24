@@ -4,8 +4,8 @@
 // horário ocupado aparecer na hora (o cron mantém a partir daí).
 
 import { NextRequest, NextResponse } from "next/server";
-import { temEscopo } from "@atende/core";
-import { salvarConexaoGcal, executarSyncGcal } from "@atende/db";
+import { temEscopo } from "@mensvra/core";
+import { salvarConexaoGcal, executarSyncGcal } from "@mensvra/db";
 import { lerSessao } from "@/lib/sessao";
 import { verificarStateGcal } from "@/modules/agenda/gcal-state";
 

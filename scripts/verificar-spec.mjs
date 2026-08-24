@@ -92,13 +92,13 @@ if (inicio26 < 0 || fim26 < 0) {
   }
 }
 
-// 4. Evidência de entregue existe no disco (caminhos no formato atende-ai/...)
+// 4. Evidência de entregue existe no disco (caminhos no formato mensvra-channel/...)
 for (const [codigo, dado] of catalogo) {
   if (dado.status !== 'entregue') continue
   const caminhos = (dado.evidencia ?? '').split(';').map((s) => s.trim()).filter(Boolean)
   if (caminhos.length === 0) erros.push(`${codigo} entregue sem evidência no catálogo`)
   for (const c of caminhos) {
-    const rel = c.replace(/^atende-ai\//, '').replace(/:\d+(-\d+)?$/, '')
+    const rel = c.replace(/^mensvra-channel\//, '').replace(/:\d+(-\d+)?$/, '')
     if (!existsSync(join(RAIZ, rel))) erros.push(`${codigo}: evidência "${c}" não existe no repositório`)
   }
 }

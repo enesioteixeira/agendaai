@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, EstadoVazio, Icone, formatarMoeda, formatarNumero } from "@atende/ui";
+import { Badge, EstadoVazio, Icone, formatarMoeda, formatarNumero } from "@mensvra/ui";
 
 import { centavosParaTexto } from "@/lib/moeda";
 

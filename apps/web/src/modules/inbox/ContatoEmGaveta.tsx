@@ -21,7 +21,7 @@
 
 import { useState } from "react";
 
-import { Botao, Icone, Modal } from "@atende/ui";
+import { Botao, Icone, Modal } from "@mensvra/ui";
 
 import { PainelDoContato, type ContatoDaConversa } from "./PainelDoContato";
 

@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // desligado, uma requisição forjada não deve nem alcançar o slug.
 const criarAgendamentoBooking = vi.fn();
 
-vi.mock("@atende/db", () => ({
+vi.mock("@mensvra/db", () => ({
   criarAgendamentoBooking: (...args: unknown[]) => criarAgendamentoBooking(...args),
 }));
 

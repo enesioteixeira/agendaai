@@ -1,6 +1,6 @@
 "use client";
 
-import { FaixaDeKpis, formatarMoeda, formatarNumero } from "@atende/ui";
+import { FaixaDeKpis, formatarMoeda, formatarNumero } from "@mensvra/ui";
 
 import { BarraDeProporcao, GraficoDeBarras, Sparkline } from "@/componentes/graficos";
 import { centavosParaTexto } from "@/lib/moeda";

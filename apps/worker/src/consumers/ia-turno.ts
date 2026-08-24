@@ -8,7 +8,7 @@
 //  - não envia mensagem: grava `Mensagem` pendente e o outbox entrega (≤ 3 s),
 //    então todo o caminho de envio, retry e recibo é o mesmo do humano;
 //  - não decide nada sobre orçamento, PII ou classificação de erro: essas
-//    regras são puras e vivem em `@atende/core`, testadas isoladamente.
+//    regras são puras e vivem em `@mensvra/core`, testadas isoladamente.
 
 import {
   MAX_ITERACOES,
@@ -17,10 +17,10 @@ import {
   guardarAfirmacaoDeAcao,
   guardarNumeroSemFerramenta,
   textoFalhaIA,
-} from "@atende/core";
-import { podeUsarIA, prisma, registrarUsoDeIA, runWithTenant } from "@atende/db";
-import { responder } from "@atende/ia";
-import type { RespostaAgente } from "@atende/core";
+} from "@mensvra/core";
+import { podeUsarIA, prisma, registrarUsoDeIA, runWithTenant } from "@mensvra/db";
+import { responder } from "@mensvra/ia";
+import type { RespostaAgente } from "@mensvra/core";
 import type PgBoss from "pg-boss";
 
 import { FILAS, obterFila } from "../fila.js";
