@@ -1,5 +1,7 @@
 # AGENTS.md — packages/canais
 
+> **Spec:** `docs/00-spec-mensvra-channel.md` §6 — a fonte de verdade do produto; este arquivo descreve o módulo e suas invariantes.
+
 ## Propósito
 
 Camada **anticorrupção de canal**: cada canal (WhatsApp oficial, Baileys, Telegram, webchat, Instagram/Messenger, e-mail) é um conector que implementa a MESMA interface `Conector` e conversa com os motores só em formato canônico (`MensagemInboundNormalizada`/`MensagemOutbound`). Spec: doc 05 §1.
@@ -20,6 +22,7 @@ Camada **anticorrupção de canal**: cada canal (WhatsApp oficial, Baileys, Tele
 ## O que NUNCA fazer
 
 - **Nunca** expor método de envio proativo no conector `whatsapp_baileys` — a restrição anti-ban é ESTRUTURAL (regra inviolável 12): template proativo só existe onde `capacidades.templates === true`.
+  - **Emenda (2026-08-23, spec §3.5):** campanhas de disparo pelo canal não oficial existem SOMENTE pelo módulo de campanhas com limites (desligado por padrão, liberado por plano, teto diário por número, intervalo mínimo, janela horária, só contatos com opt-in registrado, termo de risco aceito pelo tenant, pausa por saúde do número); o conector continua sem método proativo genérico e régua ou lembrete nunca passam por ele.
 - Nunca importar `@atende/db`, `apps/*` — só `@atende/core`.
 - Nunca aceitar payload de webhook sem validação Zod.
 

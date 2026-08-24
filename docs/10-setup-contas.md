@@ -1,5 +1,7 @@
 # Setup de contas — passo a passo
 
+> **Status (2026-08-23): operacional.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§13, §25). O checklist segue útil e é para ser seguido. Três ressalvas: o domínio `atende-ai.com.br` citado aqui é o **antigo** — o domínio da Mensvra será registrado no Estágio E0; a lista de contas ganha o **Mercado Pago** ao lado do Asaas (dois provedores de pagamento homologados — spec §13); e a ordem em que cada conta entra passa a ser a da régua de Estágios E0–E8 (spec §25), não a das fases deste documento.
+
 **Sumário executivo.** Este documento é o **checklist operacional** de todas as contas de serviço externas que o atende-ai depende, ordenadas por **quando você precisa de cada uma**: as três primeiras (Neon, Cloudflare, domínio) desbloqueiam o próximo commit funcional; as demais só entram quando o bloco correspondente do roadmap (doc 04) começa. Para cada serviço: link direto, passo a passo, se pede cartão, limites do free tier, o que copiar e **onde configurar** no repo (variável de ambiente, arquivo, ou GitHub Secret). Regras da casa: **um único e-mail** para todas as contas de serviço (recomendado: um alias/e-mail dedicado, ex. `atendeai@seudominio.com`); **1Password/Bitwarden** para guardar credenciais — nunca em `.txt` na área de trabalho; **cartão** só onde a coluna "Cartão?" dizer "Sim (verificação)" ou "Sim (uso)".
 
 ---
@@ -81,7 +83,9 @@
 
 ---
 
-### 3. Domínio — `atende-ai.com.br` (ou o que você escolher)
+### 3. Domínio — `atende-ai.com.br` (domínio antigo — ver banner; ou o que você escolher)
+
+> Todos os hostnames `*.atende-ai.com.br` deste documento são do **domínio antigo** (ver banner). O domínio da Mensvra é registrado no Estágio E0 e substitui todos eles.
 
 - **Onde:** https://registro.br (domínios `.com.br`).
 - **Cartão?** Sim, para pagar (**R$ 40/ano** — este é o único custo praticamente inevitável do dia 1, doc 07).
@@ -105,7 +109,7 @@
 
 ## Fase B — Bloco 2 (agenda + booking + Google Calendar)
 
-### 4. Google Cloud — OAuth para Google Calendar
+### 4. Google Cloud — OAuth para Google Calendar (vigente: escopo `calendar.freebusy` e redirect `/api/gcal/callback` — doc 11 div. 7)
 
 - **URL:** https://console.cloud.google.com
 - **Cartão?** Não para OAuth (Calendar API é grátis; só cobra em Cloud Run/BigQuery, que não usamos).
@@ -258,6 +262,8 @@
 ## Fase E — Bloco 5 (pagamento)
 
 ### 10. Asaas — gateway com subcontas white-label
+
+> **Mercado Pago entra junto** (dois provedores de pagamento homologados — spec §13).
 
 - **URL:** https://www.asaas.com
 - **Cartão?** Não (não tem mensalidade).

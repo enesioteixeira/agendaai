@@ -1,5 +1,7 @@
 # 05 — Módulo Omnichannel
 
+> **Status (2026-08-23): vigente em parte.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§6, §7). As seções 1 a 6 seguem valendo como referência técnica do módulo — camada de conectores e formato canônico, máquina de estados da Conversa, construtor de árvore, propose-confirm e memória unificada foram absorvidos pelo spec §6 e §7. O §7 foi **emendado**: o produto passa a ter campanhas de disparo por canal, inclusive pelo canal não oficial sob limites (spec §3.5, com a regra 12 emendada, e spec §10). O cronograma de conectores do §1.5 foi substituído pela régua de Estágios E0–E8 (spec §25).
+
 Este documento especifica o **módulo central do atende-ai**: a camada de conectores de canal (`packages/canais`), a máquina de estados da Conversa, o construtor de árvores de decisão, o padrão propose-confirm por canal, a memória unificada de cliente e a política anti-ban. O princípio de projeto é único: **todo canal entra e sai por um formato canônico de mensagem**, e toda a inteligência (árvore, IA, humano) opera sobre esse formato — o motor nunca sabe em qual canal está falando, e o conector nunca sabe qual motor está respondendo. O MVP entrega WhatsApp oficial + Baileys (extraídos do ev-tracker); a Fase 2 adiciona Telegram, webchat, Instagram/Messenger e e-mail inbound sem tocar em nenhum motor.
 
 ---
@@ -83,7 +85,7 @@ Trade-off assumido: a degradação numerada é mais feia que botões nativos e e
 | `webchat` (próprio) | Sim — nativo | Sim — nativo | Não (sem push fora de sessão no MVP do widget) | imagem, documento | Sim |
 | `email` | Não → degrada p/ numerada | Não → degrada | Sim (e-mail é proativo por natureza — cascata Brevo/Resend) | anexos (todos) | Não |
 
-### 1.5 Cronograma de conectores
+### 1.5 Cronograma de conectores (substituído — spec §6 e §25)
 
 | Fase | Conector | Origem / esforço |
 |---|---|---|
@@ -146,7 +148,7 @@ Nova mensagem em conversa `encerrada` **cria uma nova Conversa** (com o contexto
 | `bot_arvore → bot_ia` | Nó `handoff_ia` da árvore | O nó injeta um **system-prompt parcial** (contexto do ponto da árvore, ex.: "cliente quer tirar dúvidas sobre o serviço X") **+ todas as variáveis já coletadas** (`servicoId`, `profissionalId`...). A IA não recomeça a conversa: continua de onde a árvore parou. |
 | `bot_ia → bot_arvore` | Tool `iniciar_fluxo(fluxoId, noId?)` | A IA detecta intenção que exige processo determinístico e devolve o controle. Exemplo canônico: **intenção de cancelamento** dispara a subárvore de cancelamento com regras de multa/antecedência — política de negócio nunca fica a cargo do modelo. `noId` opcional permite entrar no meio do fluxo. O `fluxoId` é validado contra os fluxos publicados do tenant (nunca aceito cegamente do modelo). |
 | `qualquer → fila_humano` | (a) nó explícito `handoff_humano`; (b) tool `chamar_humano(motivo)`; (c) **palavra-gatilho configurável** por tenant (ex.: "atendente", "humano", "reclamação"); (d) **2 falhas consecutivas de compreensão** (árvore: 2 respostas fora das opções; IA: 2 turnos sem conseguir progredir); (e) **sentimento negativo** — classificação barata a cada turno no Gemini Flash (prompt mínimo, ~1 token de saída) | Entrada em `fila_humano` **sempre** carrega: **resumo gerado pela IA** (o que o cliente quer, o que já foi coletado, o que travou) + **transcrição completa** anexada. Handoff sem perda de contexto é requisito, não feature: o atendente nunca pergunta "como posso ajudar?" para quem já explicou tudo ao bot. |
-| `fila_humano → humano` | Atendente clica "Assumir" no painel (SSE do worker) | Conversa sai da fila, atendente vira dono. Mensagens do cliente nesse estado vão direto ao painel. |
+| `fila_humano → humano` (por Assumir) | Atendente clica "Assumir" no painel (SSE do worker) | Conversa sai da fila, atendente vira dono. Mensagens do cliente nesse estado vão direto ao painel. |
 | `humano → bot_ia` | Atendente clica "Devolver ao bot" | O atendente registra uma nota de contexto (opcional) que entra no `contextoJson` da conversa; a IA retoma ciente do que o humano tratou. |
 | `humano → humano` | **Supervisor transfere** para outro atendente (escopo `atendimento:supervisionar`) | O dono muda; **fila e prazo não**. `prazoPrimeiraRespostaEm` e `criadoEm` são preservados de propósito: passar a conversa de mão em mão limparia o atraso, e a fila mais atrasada viraria a mais pontual bastando transferir tudo uma vez. Grava `AuditLog` ANTES da mutação (regra 5) e uma **nota de sistema** na conversa — sem ela, a conversa aparece na caixa de quem recebeu sem nenhuma explicação. O destino é validado contra os membros ativos da fila DAQUELA conversa, nunca aceito do input (regra 3). |
 | `fila_humano → humano` (por transferência) | Supervisor escolhe um destinatário para uma conversa que ainda não tem dono | Mesmas regras da linha acima. É o caso em que a distribuição automática não conseguiu escolher ninguém e o supervisor decide a dedo. |
@@ -398,6 +400,8 @@ Regras invioláveis (nº 12 do CLAUDE.md), aplicadas pelo **roteador de envio** 
 2. **Canais não oficiais (Baileys) apenas respondem conversas iniciadas pelo cliente.** O conector Baileys **não expõe** operação de envio proativo — a restrição é estrutural (a interface não tem o método), não configurável. É o que manteve o padrão do ev-tracker sem ban e é a única postura defensável para um SaaS que não pode ter o número do cliente banido por nossa causa.
 3. **Janela de 24h da Meta respeitada pelo roteador de envio**: mensagem de sessão (formato livre) só dentro de 24h após a última mensagem do cliente; fora da janela, o roteador **exige template aprovado** ou bloqueia o envio com erro claro no painel ("janela expirada — use um template"). Vale para WhatsApp oficial e para Instagram/Messenger (com as variações de human agent da Meta).
 4. Tenant no plano com Baileys (Basic) que precisa de lembrete automático é **conduzido comercialmente ao canal oficial** — o produto não oferece atalho inseguro. Trade-off honesto: perdemos a conveniência de "lembrete grátis pelo Baileys" que concorrentes informais oferecem; ganhamos previsibilidade, compliance Meta e um argumento de venda para o plano Pro.
+
+**Emenda (2026-08-23):** ver spec §3.5 (regra 12 emendada) e §10 (campanhas). O envio proativo **transacional** — lembrete, régua de cobrança, aviso de pedido — continua exclusivo do canal oficial com template aprovado. O que muda é que o produto passa a ter **campanhas de disparo por canal**, e pelo canal não oficial elas só existem sob limites: opt-in registrado com termo de risco, teto e ritmo de envio, janela de horário, consentimento e descadastro imediato, pausa por saúde do número e **nenhum SLA**. Campanha nunca vira régua nem lembrete.
 
 ---
 

@@ -1,6 +1,8 @@
 # Front-end do Mensvra Channel — desenho
 
-**Data:** 2026-08-21 · **Estado:** aprovado, não commitado (desenvolvimento local)
+**Data:** 2026-08-21 · **Estado:** entregue na branch `mensvra` (commit `73b5c55`).
+
+> **Status (2026-08-23).** Este arquivo é o **registro da entrega de front end**, não a especificação vigente da interface. O desenho de tela do produto passou para `docs/00-spec-mensvra-channel.md` — inbox e operação em §8, editor de fluxo e estúdio de agentes em §7, plataforma e backoffice em §17. As decisões de identidade visual, tipografia, casca de 60px e a régua como dispositivo funcional continuam valendo e não foram repetidas lá. As pendências da §10 e da §11 estão reconciliadas no §27 do spec.
 
 ## 0. Decisões tomadas
 

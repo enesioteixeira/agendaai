@@ -1,6 +1,8 @@
 # 09 — Estrutura do Monorepo, Convenções e AGENTS.md
 
-**Sumário executivo.** Este documento fixa a estrutura física do repositório atende-ai e as convenções que impedem dois deploys independentes (web na Cloudflare, worker na Oracle) de divergirem: um monorepo **pnpm workspaces sem Turborepo** (2 apps + 4 packages não justificam orquestrador de build), com árvore completa comentada, fronteiras de import explícitas e verificadas por lint (lógica de domínio em `packages/core`; `packages/canais` como camada anticorrupção de canal; `packages/db` como única porta para o banco, com tenancy por construção), e o mecanismo de documentação viva que sustenta o desenvolvimento por agentes de IA: **um `AGENTS.md` por módulo**, com template canônico, exemplo preenchido (`packages/canais`) e a regra de que **PR que muda um módulo sem atualizar seu `AGENTS.md` está incompleto**. Fecha com o pipeline de CI (install → lint → typecheck → test → isolamento de tenant → deploys) e o fluxo de trabalho passo a passo para agentes. Nada aqui rediscute decisões dos docs 01–07 — este documento as materializa em pastas, scripts, regras de lint e checklists.
+> **Status (2026-08-23): histórico.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§4, §24). As convenções de código, as fronteiras de import e o template de `AGENTS.md` seguem válidos. O que mudou: o monorepo hoje tem **2 apps + 9 packages** (`core`, `db`, `canais`, `ia`, `integracoes`, `armazenamento`, `dinheiro`, `ui`, `config`), e o CI do GitHub Actions está **desativado** (doc 11, divergência 1) — o portão de qualidade roda no Cloudflare Workers Builds. Ver spec §4 e §24.
+
+**Sumário executivo.** Este documento fixa a estrutura física do repositório atende-ai e as convenções que impedem dois deploys independentes (web na Cloudflare, worker na Oracle) de divergirem: um monorepo **pnpm workspaces sem Turborepo** (2 apps + 4 packages — hoje 9, ver banner — não justificam orquestrador de build), com árvore completa comentada, fronteiras de import explícitas e verificadas por lint (lógica de domínio em `packages/core`; `packages/canais` como camada anticorrupção de canal; `packages/db` como única porta para o banco, com tenancy por construção), e o mecanismo de documentação viva que sustenta o desenvolvimento por agentes de IA: **um `AGENTS.md` por módulo**, com template canônico, exemplo preenchido (`packages/canais`) e a regra de que **PR que muda um módulo sem atualizar seu `AGENTS.md` está incompleto**. Fecha com o pipeline de CI (install → lint → typecheck → test → isolamento de tenant → deploys) e o fluxo de trabalho passo a passo para agentes. Nada aqui rediscute decisões dos docs 01–07 — este documento as materializa em pastas, scripts, regras de lint e checklists.
 
 ---
 
@@ -8,7 +10,7 @@
 
 **Decisão:** o monorepo usa **pnpm workspaces puro**. Sem Turborepo, sem Nx, sem Lerna.
 
-**Motivo:** 2 apps + 4 packages não justificam um orquestrador de build. `pnpm -r` (recursivo, respeitando a ordem topológica de dependências entre workspaces) e `pnpm --filter` cobrem 100% das necessidades reais do projeto: rodar lint/typecheck/teste em tudo, buildar um app específico, executar comandos de um único package. É uma dependência a menos para instalar, configurar (`turbo.json`), atualizar e depurar — e o CI fica legível como uma sequência de comandos pnpm, sem camada de indireção.
+**Motivo:** 2 apps + 4 packages (hoje 9 — ver banner) não justificam um orquestrador de build. `pnpm -r` (recursivo, respeitando a ordem topológica de dependências entre workspaces) e `pnpm --filter` cobrem 100% das necessidades reais do projeto: rodar lint/typecheck/teste em tudo, buildar um app específico, executar comandos de um único package. É uma dependência a menos para instalar, configurar (`turbo.json`), atualizar e depurar — e o CI fica legível como uma sequência de comandos pnpm, sem camada de indireção.
 
 **Trade-off honesto:** sem cache remoto de build nem paralelização otimizada por grafo de tarefas. Nesta escala, irrelevante: o build completo leva minutos e o CI cabe com folga nos 2.000 min/mês do GitHub Actions (doc 07). **Gatilho de revisita:** se o monorepo passar de ~10 packages ou o tempo de CI virar gargalo, o Turborepo entra de forma incremental — ele opera *sobre* pnpm workspaces, então a adoção é adicionar `turbo.json`, não reestruturar o repositório.
 
@@ -458,7 +460,7 @@ pnpm --filter @atende/canais build
 
 ---
 
-## 6. CI/CD — `.github/workflows/ci.yml`
+## 6. CI/CD — `.github/workflows/ci.yml` (desativado — doc 11 divergência 1)
 
 Pipeline único (GitHub Actions, free tier 2.000 min/mês — doc 07), com deploys condicionados a push na `main` **e** sucesso da verificação:
 

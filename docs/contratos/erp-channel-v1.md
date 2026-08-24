@@ -2,6 +2,8 @@
 
 **Sumário.** Este documento define o contrato de API entre o **Mensvra Channel** (atendimento e venda por conversa) e o **Mensvra ERP** (retaguarda). O Channel é o **cliente**; o ERP é o **servidor**. O contrato é definido aqui porque o Channel precisa dele agora e o ERP ainda está na Onda 0 — quando o ERP implementar, este arquivo é a especificação, não uma sugestão.
 
+> **Nome do arquivo (2026-08-23).** Este arquivo se chamava `erp-chanel-v1.md`, com a grafia que o `instant-empresa/07-juridico` §2.1 proíbe. Foi renomeado para `erp-channel-v1.md`. **O espelho no repositório do Mensvra ERP precisa do mesmo rename**, porque o §8 deste contrato exige que as duas cópias sejam idênticas e divergência entre elas é bug de contrato.
+
 **Estado:** v1, definido em 2026-08-16. **O lado ERP ainda não existe.** O driver do Channel (`packages/integracoes/src/mensvra-erp/`) roda contra um sandbox de fixtures que implementa este contrato — ver §7.
 
 **Regra estrutural que governa tudo aqui:** são dois produtos independentes, com bancos independentes. Nunca acesso cruzado a banco, nunca dependência de código, e **nunca correlação de tenants feita pela plataforma** — o tenant do Channel informa a credencial do *seu* tenant no ERP, e ninguém deduz nada.

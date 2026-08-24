@@ -1,5 +1,7 @@
 # AGENTS.md — packages/ia
 
+> **Spec:** `docs/00-spec-mensvra-channel.md` §7.2 — a fonte de verdade do produto; este arquivo descreve o módulo e suas invariantes.
+
 ## Propósito
 
 Adapters dos provedores de modelo (Anthropic, Gemini, OpenAI, xAI/Grok) e o dispatcher `responder()`. É a **camada anticorrupção de IA**: mesma regra de `@atende/canais` para canais — nada fora daqui importa SDK de modelo.

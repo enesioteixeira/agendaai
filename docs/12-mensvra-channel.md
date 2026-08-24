@@ -1,10 +1,12 @@
 # 12 — Mensvra Channel: plano de ação do pivô omnichannel
 
+> **Status (2026-08-23): histórico do pivô.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§6, §7, §15, §16). O desenho continua útil como leitura de origem — conector Meta unificado, agentes de IA por tenant e RAG, hub de integrações ERP/CRM e API aberta —, e foi absorvido pelo spec §6, §7, §15 e §16. As **Fases A–I** do §10 foram substituídas pela régua de Estágios E0–E8 (spec §25), que é a única régua de roadmap em uso.
+
 **Sumário executivo.** Este documento redefine o produto deste repositório: o atende-ai deixa de ser um SaaS de agendamento com atendimento acoplado e passa a ser o **Mensvra Channel**, um SaaS **omnichannel multi-tenant** de atendimento e venda por conversa. O centro de gravidade muda de "cliente agenda pela conversa" para "cliente é atendido e **compra** pela conversa, em qualquer canal, falando com um agente de IA que a própria empresa criou e treinou". O módulo de agendamento fica **congelado** — continua funcionando para os tenants que o usam, não recebe evolução, e não entra no escopo das fases abaixo.
 
 Nada da fundação é jogado fora: a tenancy fail-closed, o RBAC por escopos, a camada de conectores, o schema de atendimento, o outbox e a receita OpenNext/Cloudflare que os Blocos 0–3 entregaram **são** a base do Mensvra Channel. O que falta vem por duas vias: **cópia adaptada do ev-tracker** (motor de IA de 4 provedores, API aberta, design system, robustez do worker WhatsApp — código já endurecido em produção) e **construção nova** (conector Meta unificado, agentes de IA por tenant com base de conhecimento, catálogo com venda na conversa, hub de integrações ERP/CRM).
 
-As 17 regras invioláveis do `CLAUDE.md` continuam valendo integralmente — inclusive, e principalmente, as três de IA e atendimento (propose-confirm, contexto nunca vindo do modelo, proativo só pela API oficial). Este plano não afrouxa nenhuma; ele as estende para novos canais e novas tools.
+As **20** regras invioláveis do `CLAUDE.md` continuam valendo integralmente (eram 17 quando este documento foi escrito — a lista atual, com a regra 12 emendada, está no spec §3.5) — inclusive, e principalmente, as três de IA e atendimento (propose-confirm, contexto nunca vindo do modelo, proativo só pela API oficial). Este plano não afrouxa nenhuma; ele as estende para novos canais e novas tools.
 
 **Estado deste documento:** desenho aprovado; **Fase A concluída** (2026-08-16). Os docs 01–03 e 05–10 permanecem válidos como fonte de verdade das camadas que descrevem; o doc 04 (roadmap) tem seus Blocos 0–3 preservados e é substituído a partir do Bloco 4 pelas Fases A–I da seção 10 daqui.
 
@@ -55,7 +57,7 @@ O que o doc 08 já mapeou (crypto, session, e-mail, LGPD, base do worker, base d
 
 ### 1.5 Grafia — decidido: **Mensvra Channel**
 
-O nome de trabalho era "Mensvra Channel", mas "Chanel" é marca mundialmente registrada no setor de moda: colisão de marca e SEO ruim eram consequências previsíveis. **Decisão (2026-08-16): "Mensvra Channel"**, grafia correta em inglês e sem colisão.
+O nome de trabalho era **"Instant Chanel"**, mas "Chanel" é marca mundialmente registrada no setor de moda: colisão de marca e SEO ruim eram consequências previsíveis. **Decisão (2026-08-16): "Instant Channel"**, grafia correta em inglês e sem colisão. O **rebrand de 2026-08-17** (ADR 0011, marca-mãe Mensvra) trocou o prefixo da família e o nome passou a ser **"Mensvra Channel"** — a grafia vigente.
 
 Vale para o painel, a marca e todo texto voltado ao usuário. O prefixo técnico de chaves de API continua `ichl_`, que funciona nas duas grafias. Os packages do monorepo seguem `@atende/*` por ora — dívida consciente, com gatilho registrado no doc 11 (renomeiam junto com o repositório e o domínio).
 
@@ -216,7 +218,7 @@ packages/canais/src/meta/
 
 A tabela de capacidades e as regras de degradação do doc 05 §1.3–1.4 permanecem a especificação. `packages/canais/src/degradacao.ts` já implementa e testa o padrão: botões viram lista numerada com parser tolerante, lista vira sequência, mídia sem suporte vira link do R2, typing vira no-op. **Conectores novos só declaram `capacidades`; o motor não muda uma linha.**
 
-**Anti-ban (regra 12), inalterado e estrutural:** envio proativo só pela API oficial, com template aprovado. O conector Baileys **não expõe método proativo** — a restrição é de interface, verificada por tipo e em runtime. Régua de cobrança e lembretes usam exclusivamente `whatsapp_oficial`, `email` ou `telegram` (após `/start`).
+**Anti-ban (regra 12), inalterado e estrutural:** envio proativo só pela API oficial, com template aprovado. O conector Baileys **não expõe método proativo** — a restrição é de interface, verificada por tipo e em runtime. Régua de cobrança e lembretes usam exclusivamente `whatsapp_oficial`, `email` ou `telegram` (após `/start`). **(revogado — ADR 0003: o canal oficial é o canal de produto; campanhas com limites em spec §10)**
 
 ---
 
@@ -374,7 +376,7 @@ model ItemCatalogo {
 3. A execução determinística cria `Pedido` + `Cobranca` pelo caminho de pagamento configurado e **entrega o Pix copia-e-cola (ou link) na conversa**.
 4. **Baixa:** webhook (Asaas ou ERP) → `WebhookFinanceiroEvento` com idempotência estrutural (doc 02 §6) → `Pedido` para `pago` → recibo pela API oficial ou e-mail → evento de outbox para régua, ERP e CRM.
 
-### 6.3 Caminhos de pagamento
+### 6.3 Caminhos de pagamento (vigente: Mercado Pago + Asaas em E3 — spec §13)
 
 | Caminho | Quando | Fase |
 |---|---|---|
@@ -457,7 +459,7 @@ Definido aqui, implementado pelo ERP nas suas Ondas de vendas e financeiro. Alin
 
 **Divisão de responsabilidade:** a **régua de cobrança é executada pelo Channel** — ele tem os canais e as regras de anti-ban; o ERP fornece os fatos (vencimentos, baixas). As etapas da régua são as `ReguaCobranca`/`EtapaReguaCobranca` do doc 02 (D-3 / D0 / D+3, com escalonamento humano).
 
-**Enquanto o ERP não chega lá:** o driver `mensvra_erp` nasce contra um **sandbox de contrato** (fixtures + servidor falso nos testes), e o Asaas cobre pagamento. O contrato é versionado em `docs/contratos/erp-chanel-v1.md`, espelhado nos dois repositórios.
+**Enquanto o ERP não chega lá:** o driver `mensvra_erp` nasce contra um **sandbox de contrato** (fixtures + servidor falso nos testes), e o Asaas cobre pagamento. O contrato é versionado em `docs/contratos/erp-channel-v1.md`, espelhado nos dois repositórios.
 
 ### 7.4 Ordem dos adapters
 
@@ -527,7 +529,7 @@ As telas existentes (agenda, clientes, configurações) migram **oportunisticame
 
 ---
 
-## 10. Fases
+## 10. Fases (substituída — spec §25)
 
 Os Blocos 0–3 do doc 04 permanecem válidos e em vigor. **Do Bloco 4 em diante, o roadmap é substituído por estas fases.** Os blocos de agenda avançada do doc 04 (GCal bidirecional, builder visual de agenda) saem do caminho crítico junto com o congelamento do módulo.
 
@@ -541,7 +543,7 @@ Cada fase cabe em poucas sessões de desenvolvimento, termina **navegável** e t
 | **D — Agentes por tenant e conhecimento** | `AgenteIA`, `VersaoAgente`, `BaseConhecimento`, `Documento`, `Chunk` + pgvector; job `ingest-rag`; tool `buscarConhecimento`; estúdio com playground; `ConfigIAEmpresa` e `UsoIA` | Tenant cria agente, treina com um PDF ou FAQ, publica, e o agente responde citando a base — no playground e num canal real; custo por tenant visível no painel |
 | **E — Conector Meta unificado** | `packages/canais/src/meta/` (oficial + Instagram + Messenger); Embedded Signup; janela de 24 h; templates; merge de identidade | Conversa completa nos três canais Meta; proativo bloqueado fora de janela sem template; E2E de merge com `AuditLog` |
 | **F — Catálogo e venda na conversa** | `ItemCatalogo` + `Pedido`/`Cobranca`; tools de catálogo; `PaymentProvider` com driver Asaas (subconta por tenant); baixa idempotente; recibo | Agente oferta item, fecha pedido via proposta, entrega Pix, baixa em < 1 min no sandbox; reentrega 3× produz 1 baixa |
-| 🟡 **G — Hub ERP/CRM e contrato Mensvra ERP** — *fundação pronta* | `packages/integracoes`; driver `mensvra_erp` contra sandbox; `docs/contratos/erp-chanel-v1.md`; cartões de contexto na inbox; régua de cobrança | **Feito:** interfaces `ConectorERP`/`ConectorCRM`, formatos canônicos em Zod, degradação por capacidade (com o motivo escrito que a tela mostra), driver `mensvra_erp` + **sandbox de contrato** (implementação de referência, não mock — já revelou um erro de roteamento no próprio driver) e o **contrato v1 versionado**, pronto para o ERP implementar. 18 testes. **Pendente:** os models `IntegracaoExterna` e `MapeamentoEntidade` JÁ foram migrados — o que falta é o consumer `sync-erp`, o `SincronizacaoLog` (que nunca chegou a ser criado) e, sobretudo, **ligar o pacote na tomada**: `@atende/integracoes` não é dependência de `apps/web` nem de `apps/worker`, então nada em execução fala com ERP nenhum; cartões na inbox; régua; drivers de mercado (**cada um exige credencial de sandbox do fornecedor**) |
+| 🟡 **G — Hub ERP/CRM e contrato Mensvra ERP** — *fundação pronta* | `packages/integracoes`; driver `mensvra_erp` contra sandbox; `docs/contratos/erp-channel-v1.md`; cartões de contexto na inbox; régua de cobrança | **Feito:** interfaces `ConectorERP`/`ConectorCRM`, formatos canônicos em Zod, degradação por capacidade (com o motivo escrito que a tela mostra), driver `mensvra_erp` + **sandbox de contrato** (implementação de referência, não mock — já revelou um erro de roteamento no próprio driver) e o **contrato v1 versionado**, pronto para o ERP implementar. 18 testes. **Pendente:** os models `IntegracaoExterna` e `MapeamentoEntidade` JÁ foram migrados — o que falta é o consumer `sync-erp`, o `SincronizacaoLog` (que nunca chegou a ser criado) e, sobretudo, **ligar o pacote na tomada**: `@atende/integracoes` não é dependência de `apps/web` nem de `apps/worker`, então nada em execução fala com ERP nenhum; cartões na inbox; régua; drivers de mercado (**cada um exige credencial de sandbox do fornecedor**) |
 | **H — API aberta v1 e portal `/dev`** | Biblioteca portada; chaves `ichl_live_`; endpoints v1; webhooks de saída; catraca de rota | Spec sem drift no CI; chave sem escopo → 403; estouro → 429 com `Retry-After`; envio proativo via API respeita o anti-ban |
 | **I — Conectores restantes e expansão** | Webchat (widget + SSE), Telegram, e-mail inbound; gateways da Fase 2; adapters de ERP/CRM na ordem de 7.4 | Conversa completa nos canais novos; segundo gateway operando atrás do mesmo `PaymentProvider` |
 
@@ -566,7 +568,7 @@ Cada fase cabe em poucas sessões de desenvolvimento, termina **navegável** e t
 | 9 | **Mensvra ERP na Onda 0** | Integração "nativa" contra produto que ainda nasce | Contrato versionado + sandbox de fixtures (7.3); Asaas cobre pagamento nesse meio-tempo. **Nenhuma fase bloqueia esperando o ERP** |
 | 10 | **LGPD × IA por tenant** | Dados de clientes finais indo a provedores de IA; documentos de conhecimento podem conter dados pessoais | DPA cobre operadores de IA (art. 33); PII-gate por tenant no pipeline **e na ingestão**; exportação e anonimização de titular alcançam `ChunkConhecimento` |
 | 11 | **Custo de IA da plataforma** | Tenants no fallback de chave da plataforma podem estourar custo | `UsoIA` + teto por plano fail-closed (turno recusa com mensagem de limite → `fila_humano`); excedente cobrado conforme doc 06 |
-| 12 | **Verificação Meta atrasa onboarding** | WhatsApp oficial exige negócio verificado | Vira funil comercial (doc 05 §7.4): Baileys no plano de entrada, oficial no Pro — argumento de venda, não bloqueio |
+| 12 | **Verificação Meta atrasa onboarding** | WhatsApp oficial exige negócio verificado | Vira funil comercial (doc 05 §7.4): Baileys no plano de entrada, oficial no Pro — argumento de venda, não bloqueio **(revogado — ADR 0003: o canal oficial é o canal de produto; campanhas com limites em spec §10)** |
 
 ---
 

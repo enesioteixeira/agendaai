@@ -1,5 +1,7 @@
 # AGENTS.md — packages/ui
 
+> **Spec:** `docs/00-spec-mensvra-channel.md` §8 — a fonte de verdade do produto; este arquivo descreve o módulo e suas invariantes.
+
 ## Propósito
 
 **Chassi de UI do Mensvra Channel**: a folha de estilo do produto e os componentes de apoio que toda tela reusa. É uma **cópia adaptada** de `@mensvra-erp/ui` (o chassi do Mensvra ERP) — os dois produtos da família Mensvra compartilham a IDENTIDADE (paleta navy / azul elétrico / roxo, geometria, densidade), nunca o código vivo. Mesmo regime do `docs/08-reuso-ev-tracker.md`: cópia adaptada, nunca dependência. Plano: doc 12 §9.

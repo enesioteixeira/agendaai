@@ -1,5 +1,7 @@
 # AGENTS.md — apps/worker
 
+> **Spec:** `docs/00-spec-mensvra-channel.md` §4 e §7 — a fonte de verdade do produto; este arquivo descreve o módulo e suas invariantes.
+
 ## Propósito
 
 Node **sempre-ativo** (VM Ampere A1 na Oracle Cloud Always Free, Docker Compose): gestor dos N sockets Baileys (`Map<canalId, socket>`), consumidores pg-boss (inbound, lembretes, régua, e-mail, IA, outbox, retenção LGPD, plataforma) e hub SSE do painel de atendimento (doc 01 §1.3, doc 09).
@@ -18,6 +20,7 @@ Payloads de jobs pg-boss validados com os schemas Zod de `@atende/core` — o me
 ## O que NUNCA fazer
 
 - **Nunca** enviar proativo por socket Baileys (regra inviolável 12) — lembrete/régua saem pelo conector oficial ou e-mail.
+  - **Emenda (2026-08-23, spec §3.5):** campanhas de disparo pelo canal não oficial existem SOMENTE pelo módulo de campanhas com limites (desligado por padrão, liberado por plano, teto diário por número, intervalo mínimo, janela horária, só contatos com opt-in registrado, termo de risco aceito pelo tenant, pausa por saúde do número); o conector continua sem método proativo genérico e régua ou lembrete nunca passam por ele.
 - Nunca importar `@atende/db/unsafe` fora de `src/consumers/plataforma.ts` (allowlist doc 09 §3.2).
 - Nunca processar webhook de forma síncrona — quem recebe é `apps/web`, que só enfileira.
 

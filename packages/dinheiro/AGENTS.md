@@ -1,5 +1,7 @@
 # AGENTS.md — packages/dinheiro
 
+> **Spec:** `docs/00-spec-mensvra-channel.md` §13 — a fonte de verdade do produto; este arquivo descreve o módulo e suas invariantes.
+
 ## Propósito
 
 Aritmética de dinheiro sobre **inteiros**, com escala explícita: soma, subtração, multiplicação por quantidade, arredondamento com modo declarado e **rateio que fecha** (a sobra de centavo é distribuída, nunca perdida nem inventada). Cópia adaptada de `@mensvra-erp/dinheiro`.

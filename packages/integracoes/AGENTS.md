@@ -1,5 +1,7 @@
 # AGENTS.md — packages/integracoes
 
+> **Spec:** `docs/00-spec-mensvra-channel.md` §15 — a fonte de verdade do produto; este arquivo descreve o módulo e suas invariantes.
+
 ## Propósito
 
 Hub de integrações de **retaguarda**: ERP e CRM. Camada anticorrupção no mesmo regime de `@atende/canais` — **nada fora deste pacote fala com API de ERP ou CRM**. O motor conversa com `ConectorERP`, e qual sistema está do outro lado é configuração do tenant. Spec: doc 12 §7.
@@ -8,7 +10,7 @@ Hub de integrações de **retaguarda**: ERP e CRM. Camada anticorrupção no mes
 
 - `src/tipos.ts` — `ConectorERP`, `ConectorCRM`, `CapacidadesErp`, `ErroIntegracao` com causa classificada.
 - `src/formatos.ts` — formatos canônicos em **Zod v4** (via subpath `zod/v4`, doc 11). Payload de ERP de terceiro é entrada **não confiável**: campo faltando, número como string e data em formato próprio são o normal, não a exceção.
-- `docs/contratos/erp-chanel-v1.md` — o contrato do Mensvra ERP, espelhado nos dois repositórios.
+- `docs/contratos/erp-channel-v1.md` — o contrato do Mensvra ERP, espelhado nos dois repositórios.
 
 ## Invariantes
 

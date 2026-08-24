@@ -1,6 +1,8 @@
 # 11 — Adaptações de implementação (registro de decisões pós-planejamento)
 
-**Sumário executivo.** Os docs 01–10 são a fonte de verdade do *desenho*. Este documento registra onde a **implementação real divergiu** do desenho — sempre por restrição de ambiente descoberta em produção, nunca por preferência — com o porquê, o custo aceito e o gatilho de reversão. Regra da casa: toda divergência nova entra AQUI no mesmo PR que a introduz.
+> **Status (2026-08-23): vigente.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§27). Este arquivo continua sendo o **registro de divergências de implementação**: divergência nova entra AQUI, no mesmo PR que a introduz. A visão consolidada — divergências mais decisões em aberto — está no spec §27.
+
+**Sumário executivo.** A fonte de verdade do desenho é o spec (`docs/00-spec-mensvra-channel.md`); os docs 01–10 eram essa fonte quando este arquivo nasceu e hoje são referência histórica. Este documento registra onde a **implementação real divergiu** do desenho — sempre por restrição de ambiente descoberta em produção, nunca por preferência — com o porquê, o custo aceito e o gatilho de reversão. Regra da casa: toda divergência nova entra AQUI no mesmo PR que a introduz.
 
 | # | Área | O desenho dizia | O que está implementado | Por quê | Gatilho p/ voltar ao desenho |
 |---|---|---|---|---|---|
@@ -14,13 +16,15 @@
 | 8 | Sync incremental GCal | `syncTokenGcal` incremental (doc 02 §3) | **free/busy stateless** (janela de 30 dias, replace-all idempotente); campo `syncTokenGcal` permanece no schema | free/busy é ~10× menos código, sem estado p/ corromper (410 GONE etc.); volume do MVP (poucas conexões × 1 chamada/10 min) é desprezível | Se o rate limit do Google apertar (muitos profissionais) → migrar p/ `events.list` incremental usando o campo já existente |
 | 9 | Origem do design system | Portar o do ev-tracker (Tailwind 4 + 15 primitivos próprios), doc 12 §3.2 | **Cópia adaptada do chassi do Mensvra ERP** (`@mensvra-erp/ui` → `packages/ui`) + os tokens de marca do ERP (`globals.css`), com o vocabulário de ícones de atendimento acrescentado | O ERP já tinha a identidade da família Mensvra pronta e medida (navy / azul elétrico / roxo em oklch, com contrastes AA anotados linha a linha). Portar do ev-tracker significaria inventar uma paleta e deixar os dois produtos da família visualmente desconexos. Decisão do dono do produto | Nenhum previsto. Se o Channel divergir visualmente do ERP a ponto de a paleta atrapalhar, os tokens são um arquivo só (`apps/web/src/app/globals.css`) |
 | 10 | Escopo da cópia do chassi | "Copiar `@mensvra-erp/ui` inteiro" | **Chassi + base + componentes + formato + status.** Ficaram de fora: `escopo/` (por segurança), `telas/`, `tabela/`, `consulta/`, `referencia/`, `Trilha` (dependem de `escopo/`), `formulario/` (arrasta `@mensvra-erp/contracts`, domínio fiscal) e `graficos/` (sem métrica para desenhar ainda) | `escopo/` é o **seletor de empresa/filial na interface** do ERP: no Channel o tenant vem sempre da sessão JWT e nunca de escolha na tela (**regra inviolável 3**), e não existe versão "só visual" disso que seja segura. O resto ou depende dele ou é anatomia de grid de ERP, que não é a forma de uma inbox | `formulario/` volta sem os campos fiscais quando o estúdio de agentes precisar; `graficos/` entra na Fase D. `escopo/` **não volta** |
-| 11 | Nome do produto | — | **Mensvra Channel** (grafia inglesa) no painel, na marca e nos textos. Prefixo técnico de chave de API: `ichl_` | "Chanel" colide com marca registrada de moda (SEO ruim, risco de marca). Decisão do dono do produto, tomada antes da Fase A justamente porque é ela que renomeia o painel | Nenhum. Os nomes técnicos de package (`@atende/*`) seguem inalterados por ora — ver nota abaixo |
+| 11 | Nome do produto | — | **Mensvra Channel** no painel, na marca e nos textos. Prefixo técnico de chave de API: `ichl_` | O nome de trabalho era **"Instant Chanel"**, e "Chanel" colide com marca registrada de moda (SEO ruim, risco de marca): a **decisão de 2026-08-16** adotou a grafia inglesa **"Instant Channel"**, tomada antes da Fase A justamente porque é ela que renomeia o painel. O **rebrand de 2026-08-17** (ADR 0011, marca-mãe Mensvra) tornou o nome **"Mensvra Channel"**, grafia vigente | Nenhum. Os nomes técnicos de package (`@atende/*`) seguem inalterados por ora — ver nota abaixo |
 
 | 14 | Como o painel alcança o bucket de mídia | Binding nativo de R2 no Worker (doc 12 §4, e o `wrangler.jsonc` guardava o binding comentado à espera de permissão no token) | **Driver S3 por `fetch` com SigV4 assinado à mão** (`packages/armazenamento`), com credencial em variável de ambiente. O mesmo driver serve o Node do worker e o workerd do painel | O R2 tem endpoint S3, então o binding nunca foi necessário — e era ele que estava listado como o bloqueio da mídia desde o Bloco 0. Binding só existe no Worker; o `apps/worker` precisaria de outro caminho de qualquer forma, e dois caminhos para o mesmo bucket é a duplicação que o driver evita. Além disso, o que trava a mídia passa a ser credencial (que o dono controla) e não permissão de token de nuvem | Nenhum previsto. Se o custo de saída do R2 pesar, o binding volta APENAS no painel, com o driver S3 continuando no worker |
 
 | 13 | Onde mora a config do ESLint | "Cada workspace estende esta base" (doc 09 §3.2) | **Uma configuração só, na raiz** (`eslint.config.mjs`), com a allowlist expressa por caminho | A regra de fronteira é sobre CAMINHOS que cruzam pacotes: o que ela diz é "ninguém importa `unsafe`, exceto `packages/db` e `apps/worker/src/consumers/plataforma.ts`". Espalhar isso por nove configurações espalharia a allowlist por nove arquivos, e ler a fronteira inteira de uma vez deixaria de ser possível. Antes desta entrada não havia ESLint algum no repositório — a afirmação "lint-gated" do `CLAUDE.md` era falsa, e a única defesa automatizada da tenancy era o teste de isolamento | Nenhum previsto. Se algum workspace precisar de regra própria, ela entra como bloco `files:` na mesma configuração |
 
 | 12 | Tempo real da inbox | SSE do hub no worker (doc 01, doc 12 §2.3) | **Polling condicional por assinatura** (`apps/web/src/modules/inbox/pulso.ts`): o tick pergunta `max(atualizadoEm) + count` das conversas do tenant e só chama `router.refresh()` quando a assinatura muda; pausa com a aba escondida e não empilha requisições | O hub SSE vive no `apps/worker`, que ainda roda local e **não tem host público** (mesma raiz da divergência 6). Servir o stream pelo próprio Next não resolve: o Worker teria de consultar o banco dentro da conexão aberta, contra o teto de 10 ms de CPU do plano gratuito | Worker na nuvem com host público → hub SSE, mantendo este polling como fallback (proxy corporativo derruba SSE, e a inbox não pode parar) |
+
+> **Nota de numeração (2026-08-23):** as divergências **12, 13 e 14** aparecem fora de ordem crescente na tabela porque foram inseridas depois, cada uma em seu PR, e os números não foram trocados — eles são citados por número em outros documentos. Pela mesma razão, as duas seções em prosa que traziam os números 13 e 14 passaram a ser a **16** e a **17**: aqueles números já eram de linhas da tabela.
 
 ## Nota — bug do inbound corrigido na Fase B (vale como aviso permanente)
 
@@ -53,7 +57,7 @@ O produto é Mensvra Channel; os packages continuam `@atende/core`, `@atende/db`
 - **Redirect URI Google**: `{APP_BASE_URL}/api/gcal/callback` — atualizar no Google Cloud Console quando o domínio próprio entrar.
 - **Cron local**: `wrangler dev --test-scheduled` + `GET /cdn-cgi/handler/scheduled?cron=*/10+*+*+*+*`.
 
-## Divergência 13 — a agenda sai da superfície por variável de ambiente, não por coluna
+## Divergência 16 — a agenda sai da superfície por variável de ambiente, não por coluna
 
 **O desenho dizia:** sinalizador **por empresa**, desligado por padrão (plano de estágios, E0).
 
@@ -63,7 +67,7 @@ O produto é Mensvra Channel; os packages continuam `@atende/core`, `@atende/db`
 
 **Gatilho para voltar ao desenho:** o primeiro tenant que precise da agenda ligada. Aí vira `Empresa.agendaHabilitada` e a função passa a ler a sessão — troca barata porque o resto do código só conhece a função.
 
-## Divergência 14 — o cadastro fecha até existir cobrança
+## Divergência 17 — o cadastro fecha até existir cobrança
 
 **O desenho dizia:** onboarding self-service, com trial de 14 dias sem cartão (doc 06).
 

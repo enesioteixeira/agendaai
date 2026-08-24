@@ -1,4 +1,6 @@
-# Stack Tecnológica — atende-ai
+# Stack Tecnológica — Mensvra Channel (histórico)
+
+> **Status (2026-08-23): histórico.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§4, §7, §13, §24). **Continua valendo:** o eixo da stack — TypeScript e Node dos dois lados, Next.js via OpenNext em Cloudflare Workers, Postgres como única peça stateful com pg-boss, Prisma com extension de tenancy, Zod em toda borda — e o método de registrar escolha, justificativa e alternativa descartada. **Substituído:** a stack divergiu em três pontos. A IA não é dual-provider: são **quatro adapters** com homologação por contrato de não-treinamento (spec §7). O pagamento fica atrás da camada `PaymentProvider`, com **Mercado Pago e Asaas** como primeiros provedores homologados (spec §13). E o **CI do GitHub Actions está desativado** — as catracas rodam à mão (spec §24).
 
 **Sumário executivo.** Este documento registra a stack tecnológica decidida para o atende-ai e a justificativa de cada escolha sob quatro lentes: escalabilidade, custo (orçamento inicial zero, free tiers permanentes), maturidade e **continuidade com o ev-tracker** — o projeto anterior cuja infraestrutura transversal (WhatsApp 3 provedores, IA dual-provider, e-mail em cascata, LGPD, crypto, auth JWT) será reaproveitada por cópia adaptada. A stack é deliberadamente enxuta: um só ecossistema (TypeScript + Node) atravessando `apps/web`, `apps/worker` e `packages/*`; Postgres como única peça stateful (dados, filas via pg-boss e auth-state Baileys no mesmo banco); e serviços gerenciados apenas onde o free tier é comercialmente permitido. Cada seção traz a escolha, a justificativa e a alternativa descartada com motivo — este documento registra **decisões**, não cardápios.
 
@@ -18,11 +20,11 @@
 | Realtime | SSE do worker + fallback polling | WebSockets (Durable Objects); Pusher/Ably |
 | Storage | Cloudflare R2 | AWS S3; Supabase Storage |
 | E-mail | Cascata Brevo → Resend → SMTP do tenant | SES; provedor único |
-| IA | Dual-provider: Gemini 2.5 Flash + Claude Haiku 4.5 | Provedor único; free tier em produção |
+| IA | Dual-provider: Gemini 2.5 Flash + Claude Haiku 4.5 (hoje quatro adapters — spec §7.2) | Provedor único; free tier em produção |
 | WhatsApp | Meta Cloud API oficial + Baileys (worker próprio) | BSP (Twilio/Zenvia/360dialog) |
 | Observabilidade | Sentry + BetterStack Uptime | Datadog; self-hosted |
 | CI/CD | GitHub Actions | CircleCI; GitLab CI |
-| Gateway de pagamento | **Asaas** (atrás de camada `PaymentProvider`) | Mercado Pago; InfinitePay; Stripe |
+| Gateway de pagamento | **Asaas** atrás de camada `PaymentProvider` (vigente: `PaymentProvider` com Mercado Pago + Asaas — spec §13) | Mercado Pago; InfinitePay; Stripe |
 | Assinatura eletrônica | Motor próprio (MP 2.200-2 + Lei 14.063/2020) | ZapSign como padrão (fica sob demanda p/ ICP-Brasil) |
 | Nota fiscal | Emissor nacional gratuito → Focus NFe (Fase 2) | Integração fiscal já no MVP |
 
@@ -189,7 +191,7 @@
 
 **Alternativa descartada:** **Amazon SES** — o mais barato em escala, mas exige conta AWS com cartão, processo de saída de sandbox e gestão de reputação — fricção desproporcional para canal secundário no MVP. **Provedor único** — descartado: a cascata custa quase nada de código (já existe) e compra resiliência real.
 
-## IA — dual-provider: Gemini 2.5 Flash + Claude Haiku 4.5
+## IA — dual-provider: Gemini 2.5 Flash + Claude Haiku 4.5 (hoje quatro adapters — spec §7.2)
 
 **Escolha:** motor dual-provider **herdado de `src/lib/esteira/` do ev-tracker** (loop de tool-use, propose-confirm, anti-injection), com prompts e tools trocados para o domínio de agendamento. **Gemini 2.5 Flash é o default** (~R$ 0,10/conversa); **Claude Haiku 4.5 assume por escalação** (~15% das conversas: baixa confiança, sentimento negativo, casos complexos) — custo médio ponderado **~R$ 0,14/conversa**, coberto pela precificação (excedente cobrado a R$ 0,49/conversa).
 
@@ -241,7 +243,7 @@
 
 ---
 
-## Gateway de pagamento — Asaas
+## Gateway de pagamento — Asaas (vigente: `PaymentProvider` com Mercado Pago + Asaas — spec §13)
 
 Componente com peso duplo: processa a **mensalidade dos tenants** (nossa receita) e a **cobrança dos clientes finais pelos tenants** (recurso do produto e segundo motor de receita via split).
 

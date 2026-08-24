@@ -1,5 +1,7 @@
 # AGENTS.md — packages/core
 
+> **Spec:** `docs/00-spec-mensvra-channel.md` §3 e §7 — a fonte de verdade do produto; este arquivo descreve o módulo e suas invariantes.
+
 ## Propósito
 
 Domínio **puro**: contratos Zod + serviços sem I/O, organizados por bounded context (doc 01 §4). É o coração testável — recebe dados, devolve decisões; quem orquestra I/O são os apps.

@@ -1,5 +1,7 @@
 # 06 — Precificação
 
+> **Status (2026-08-23): descartado.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§17). Os planos Basic/Pro/Premium (R$ 149/349/749) ficaram **inteiramente abaixo do piso de R$ 400** da Onda 1 e foram descartados junto com o público anterior (ADR 0001 do `instant-empresa`); a tabela vigente e a matriz de plano estão no spec §17. O que segue útil aqui é a **mecânica**: a memória de cálculo do excedente, o teto de consumo de IA e a política de trial — referência, não preço.
+
 **Sumário executivo.** Este documento registra a precificação do atende-ai — **Basic R$ 149, Pro R$ 349 e Premium R$ 749 por mês** — com a **memória de cálculo completa** de cada plano, não apenas os valores finais. A estrutura de custo é dominada por dois variáveis (IA ~R$ 0,14/conversa e templates WhatsApp oficial ~R$ 0,044/mensagem) sobre uma infraestrutura de custo fixo ~R$ 0 (doc 07), o que produz margens brutas declaradas de **66% (Basic), 58% (Pro) e 40% (Premium)** — cada uma demonstrada linha a linha, com arredondamentos explícitos. O documento também registra: a **divergência consciente** em relação ao requisito original de cobrança proativa por canal não oficial (vetada pela regra inviolável 12 — tenant Basic só-Baileys tem régua proativa por e-mail, decisão nº 9 do doc 05, pendente de validação do dono); o **segundo motor de receita** via split de ~1% nas subcontas Asaas (upside que **não entra** na margem declarada); o ponto de equilíbrio (no 1º tenant pagante, por construção); e a política de trial de 14 dias sem cartão com DPA aceito no onboarding. Premissas cambiais e de preço de API têm revisão trimestral (risco já registrado no doc 01, seção 6).
 
 ---
@@ -138,7 +140,7 @@ O excedente tem margem **maior** que a de qualquer plano — crescimento de uso 
 
 ---
 
-## 4. Decisão registrada — cobrança proativa no Basic sem API oficial (divergência consciente, para validação do dono)
+## 4. Decisão registrada — cobrança proativa no Basic sem API oficial (divergência consciente, para validação do dono) (resolvido: canal oficial é o canal de produto — ADR 0003; campanhas com limites — spec §10)
 
 **O requisito original** pedia disparos de cobrança por WhatsApp "com API oficial **ou** não oficial, configurável por empresa".
 

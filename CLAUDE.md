@@ -2,44 +2,41 @@
 
 SaaS **multi-tenant** de **atendimento e venda por conversa** (omnichannel: WhatsApp, Instagram, Messenger, webchat, Telegram, e-mail), operado por dois motores combináveis — **árvore de decisão** determinística e **IA conversacional** com agentes criados e treinados pelo próprio tenant —, com handoff humano, catálogo com fechamento de pedido na conversa e integrações nativas com ERPs (principalmente o **Mensvra ERP**) e CRMs.
 
-> **Pivô de produto (2026-08-16) — leia `docs/12-mensvra-channel.md` antes de planejar qualquer trabalho novo.**
-> O produto passa a se chamar **Mensvra Channel** (grafia "Mensvra Channel" em decisão — doc 12 §1.5). Não é fork: este monorepo **é** o produto, o rebrand é progressivo.
+> **Leia `docs/00-spec-mensvra-channel.md` antes de planejar qualquer trabalho novo** — é a especificação do produto e a fonte de verdade. O pivô que a originou está registrado em `docs/12-mensvra-channel.md` (2026-08-16, histórico).
+> O produto se chama **Mensvra Channel** — grafia decidida (nome de trabalho "Instant Chanel" descartado por colisão de marca; "Instant Channel" em 2026-08-16; "Mensvra Channel" desde o rebrand do `instant-empresa/adr/0011`). Não é fork: este monorepo **é** o produto, o rebrand é progressivo.
 > **O módulo `agenda` está CONGELADO**: continua funcionando e é mantido quanto a segurança/tenancy/LGPD, mas não recebe funcionalidade nova, não entra no caminho crítico e **não expõe tools de IA** no escopo inicial.
-> Blocos 0–3 do `docs/04-roadmap.md` seguem válidos; do Bloco 4 em diante o roadmap é o das **Fases A–I** do doc 12 §10.
+> **O roadmap é a régua E0–E8 da empresa** (`instant-empresa/adr/0007`), detalhada em `docs/00-spec-mensvra-channel.md` §25. Blocos (doc 04) e Fases A–I (doc 12) foram substituídos e só aparecem na tabela de tradução do §25.
 
-**Status (2026-08-21) — leia isto antes de acreditar em qualquer outra afirmação de progresso.**
+**Status (2026-08-23) — não acredite em nenhuma afirmação de progresso que não tenha evidência.**
 
-O que está **em produção** (`atende-ai-web.atende-ai.workers.dev`) é o código da `main`: tenancy fail-closed, identidade/RBAC/convites e a agenda completa. É o produto anterior ao pivô.
+Esta seção já mentiu duas vezes (afirmou "transferência" que não existia; afirmou que o import de `prismaSemTenant` era barrado por lint quando não havia ESLint no repositório). Por isso ela deixou de listar o que está pronto: **quem responde essa pergunta agora é o §26 do spec, requisito a requisito, com caminho de arquivo como evidência** — e uma catraca (`node scripts/verificar-spec.mjs`) reprova se o spec e o catálogo da empresa divergirem.
 
-O que está **construído e não publicado** vive na branch `mensvra`: a inbox operacional inteira (filas com quatro distribuições, prazo de primeira resposta, transferência entre atendentes com trilha, etiquetas, motivos de encerramento, notas, respostas rápidas), a supervisão (carga do time e semáforo de filas), o construtor visual de fluxo ligado ao banco, a tela de plano e consumo, o motor de IA com guardas e medição de consumo, os agentes por tenant, e o pacote de integrações. Não foi publicado porque **o banco hospedado ainda não recebeu as migrations** e o build do Workers Builds não roda `migrate deploy`. A ordem é migration → conferir → código.
+O que se pode afirmar sem consultar nada:
 
-> **Nota de 2026-08-22 — esta linha já mentiu.** Até hoje ela dizia que a branch
-> entregava "transferência", e não entregava: não havia função, action nem botão
-> em lugar nenhum do repositório, e o caminho oficial era uma frase de erro
-> pedindo ao colega que devolvesse a conversa à fila. A transferência foi
-> construída agora (`transferirConversa` em `@atende/db`, escopo
-> `atendimento:supervisionar`, e2e em `supervisao.e2e.test.ts`). Planejar em cima
-> de uma linha de status é planejar em cima do que ela afirma — por isso a
-> correção fica registrada em vez de apagada.
+- **Em produção** (`atende-ai-web.atende-ai.workers.dev`) roda o código da `main`, que é o produto anterior ao pivô. A branch `mensvra` não está publicada: o banco hospedado não recebeu as migrations e o build do Workers Builds não roda `migrate deploy`. A ordem é migration → conferir → código.
+- **O worker nunca subiu numa VM.** Enquanto isso for verdade, o produto só responde com a máquina de quem desenvolve ligada — e não se agenda demonstração sem conferir isso.
+- **A auditoria de 2026-08-22** conferiu os 142 requisitos do Channel contra o código: **1 entregue, 36 em andamento, 105 não iniciados**. Registro completo em `docs/auditoria/2026-08-22-requisitos-channel.md`.
+- **Regressão aberta:** publicar uma versão de agente perdeu o gatilho na interface nova (`publicarVersaoAction` sem chamador), então nenhum tenant põe agente no ar e o `ia-turno` é inalcançável. É o primeiro item de E1 (spec §25.8).
 
-Estágio corrente pela régua da empresa: **E1 — cobrável e vendável** (`instant-empresa/09-plano/estagios.md`). Divergências de implementação vs. desenho: `docs/11-adaptacoes-implementacao.md`. Antes de editar um módulo, leia o `AGENTS.md` dele.
+Estágio corrente pela régua da empresa: **E1 — cobrável e vendável** (`instant-empresa/09-plano/estagios.md`). Antes de editar um módulo, leia o `AGENTS.md` dele.
 
 ## Mapa de documentação (ler antes de qualquer tarefa)
 
-| Doc | Conteúdo |
-|---|---|
-| `docs/01-arquitetura.md` | Topologia, componentes, trade-offs, bounded contexts, riscos |
-| `docs/02-modelo-de-dados.md` | ER multi-tenant completo por domínio |
-| `docs/03-stack.md` | Stack por componente com justificativa |
-| `docs/04-roadmap.md` | MVP → Fase 2 → Fase 3, critérios de pronto |
-| `docs/05-omnichannel.md` | Spec do módulo central: conectores, motores, transições |
-| `docs/06-precificacao.md` | Planos Basic/Pro/Premium + memória de cálculo |
-| `docs/07-infra-free-tier.md` | Infra gratuita: limites, gatilhos de migração, custos |
-| `docs/08-reuso-ev-tracker.md` | Mapa de reuso do projeto ev-tracker (origem → destino) |
-| `docs/09-estrutura-monorepo.md` | Árvore do monorepo, convenções, template de AGENTS.md |
-| `docs/10-setup-contas.md` | Checklist de contas externas (Neon, Cloudflare, Google, Meta, Asaas...) |
-| `docs/11-adaptacoes-implementacao.md` | Onde a implementação divergiu do desenho, por quê e gatilho de reversão |
-| `docs/12-mensvra-channel.md` | **Plano de ação do pivô omnichannel (Mensvra Channel)**: visão, arquitetura alvo, mapa de reúso do ev-tracker, conectores, agentes de IA treináveis, catálogo/venda, hub ERP/CRM, API aberta, UI e Fases A–I |
+**A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md`.** Ele reconcilia os documentos abaixo, o plano de negócio da empresa (`instant-empresa/`), o código e a auditoria. Divergência entre o spec e um doc antigo é erro do doc antigo; divergência entre o spec e o código está registrada no §27 do spec.
+
+| Doc | Conteúdo | Status |
+|---|---|---|
+| **`docs/00-spec-mensvra-channel.md`** | **Especificação do produto: visão e ICP, fronteira e regras, arquitetura, modelo de dados, canais, motores, inbox, campanhas, venda na conversa, integrações, API, plataforma, LGPD, NFRs, roadmap E0–E8 e rastreabilidade dos requisitos** | **fonte de verdade** |
+| `docs/auditoria/2026-08-22-requisitos-channel.md` | Evidência da auditoria, requisito a requisito | registro |
+| `docs/contratos/erp-channel-v1.md` | Contrato de API com o Mensvra ERP (espelhado no repo do ERP) | vigente |
+| `docs/11-adaptacoes-implementacao.md` | Onde a implementação divergiu do desenho, por quê e gatilho de reversão — divergência nova entra aqui no mesmo PR | vigente |
+| `docs/05-omnichannel.md` | Conectores, capacidades e degradação, máquina de estados, árvore, propose-confirm | vigente em parte (§7 emendado — campanhas) |
+| `docs/02-modelo-de-dados.md` | ER por domínio; referência de nível de detalhe | histórico (modelo vigente: spec §5) |
+| `docs/01-arquitetura.md` · `docs/03-stack.md` · `docs/07-infra-free-tier.md` · `docs/08-reuso-ev-tracker.md` · `docs/09-estrutura-monorepo.md` · `docs/10-setup-contas.md` | Topologia, stack, free tier, reúso, árvore do monorepo, contas externas | histórico/operacional |
+| `docs/04-roadmap.md` | Blocos 0–19 | substituído (spec §25) |
+| `docs/06-precificacao.md` | Planos Basic/Pro/Premium | **descartado** (preços fora do piso; spec §17) |
+| `docs/12-mensvra-channel.md` | Plano de ação do pivô omnichannel, com as Fases A–I | histórico (absorvido pelo spec) |
+| `docs/superpowers/specs/2026-08-21-front-end-channel-design.md` | Desenho de front end entregue na branch | registro de entrega |
 
 ## Arquitetura em uma linha
 
@@ -101,7 +98,7 @@ Estas regras valem para TODO código deste repositório. Nenhuma "otimização" 
 ### IA e atendimento
 10. **Toda escrita disparada por IA passa por propose-confirm**: a tool cria `PropostaAcao` PENDENTE (TTL 15 min); a execução é determinística, sem LLM, com auditoria; a confirmação só vale vinda da **mesma conversa/identidade** que originou a proposta.
 11. Contexto de tools de IA vem da sessão/conversa autenticada — **nunca do texto do modelo** (anti prompt-injection).
-12. **Envio proativo (lembretes, cobrança) só pela API oficial do WhatsApp.** Canais não oficiais (Baileys) apenas respondem conversas iniciadas pelo cliente (anti-ban).
+12. **Envio ativo é de dois tipos, com regras diferentes.** (a) **Proativo transacional** — lembrete, cobrança, régua, recibo, confirmação — só pela **API oficial do WhatsApp com template aprovado**, por e-mail, ou por Telegram depois do `/start`; **nunca por canal não oficial**. (b) **Campanha** — só pelo módulo de campanhas (spec §10), nos canais oficiais com template de marketing e, **no Baileys, somente sob todas estas travas ao mesmo tempo**: desligada por padrão, liberada por plano, teto diário por número, intervalo mínimo entre envios, janela horária, só contatos com opt-in registrado, termo de risco aceito pelo tenant, pausa automática por saúde do número e auditoria de cada envio. O conector Baileys **continua sem método proativo genérico** (restrição de interface, verificada por tipo e em execução), e **nunca há SLA sobre canal não oficial**. *(Emenda de 2026-08-23 — `instant-empresa/adr/0013`, em estado proposta; a recomendação técnica registrada era não abrir a exceção.)*
 
 ### Banco e código
 13. **`prisma migrate` sempre** — `db push --accept-data-loss` é banido neste repo.
@@ -118,9 +115,15 @@ Estas regras valem para TODO código deste repositório. Nenhuma "otimização" 
 19. **A integração com outro produto Mensvra é contrato de API versionado.** Nunca acesso cruzado a banco, nunca dependência de código entre produtos, nunca correlação de tenants feita pela plataforma. O Mensvra ERP não é exceção — ele é o conector de **maior privilégio** (bidirecional, mesma região, reserva firme de estoque, margem em tempo real), e a vantagem do pacote é latência e uma tela só, não tabela compartilhada.
 20. **Toda solução nova nasce respondendo a duas perguntas:** funciona sem as outras? conversa nativamente com as outras? Se qualquer resposta for não, o desenho está errado. Vale para módulo e feature, não só para produto.
 
+### Plataforma e cobrança (acrescentadas em 2026-08-23 — spec §3.5, §17, §4.2)
+
+21. **Portão de funcionalidade fail-closed.** Toda funcionalidade e todo limite condicionados a plano são decididos **no servidor**, pela **mesma função** que a tela e o endpoint consultam (Server Action e rota de API). Sem matriz de plano carregada ou sem assinatura válida, a resposta é "não liberado". A tela esconde o botão; o servidor recusa com a mensagem de upgrade. Esconder na interface e deixar a action aberta é o bug que já aconteceu duas vezes neste repositório — `"use server"` publica cada export como endpoint.
+22. **`tenantId` em todo dado de tenant, quando a migração entrar.** O modelo tenant×empresa (spec §4.2) é **pré-requisito de publicar a API pública `/api/v1` e de ligar RLS**, não de E1. Depois dele, a extension injeta o par `(tenantId, empresaId)` em toda leitura e escrita, toda unicidade é composta com o par, e o teste de vazamento vira dois tenants × duas empresas × dois produtos. Até lá, nenhuma superfície pública nova vai ao ar.
+23. **A medição de consumo é única e é a fonte da fatura.** Conversas de IA, mensagens ativas, campanhas, usuários, canais e demais eixos de limite são medidos uma vez, no contexto de tenancy e assinatura; a fatura, o alerta de 80%/100% e o portão de funcionalidade leem da mesma medição. Nenhum módulo mantém contador paralelo, e excedente é comunicado antes de virar fatura.
+
 ## Convenções para agentes de IA
 
 - Cada package/app tem um `AGENTS.md` com propósito, contratos (apontando para schemas Zod), invariantes, o-que-nunca-fazer e comandos de teste. **Leia o AGENTS.md do módulo antes de editar o módulo.**
 - Toda feature nova atualiza o `AGENTS.md` do módulo **no mesmo PR**.
 - Server Actions para mutações do painel; route handlers para API pública (versionada em `/api/v1/...`) e webhooks. Lógica de domínio vive em `packages/core`, nunca em componente React.
-- Eventos entre módulos via outbox (pg-boss) — `atendimento` e `financeiro` podem chamar `agenda`/`clientes`; ninguém chama `atendimento` de volta.
+- Eventos entre módulos via outbox (pg-boss), com consumidor idempotente por chave de negócio. Quem pode importar quem está no grafo de módulos do spec §3.2 — os seis contextos de núcleo (identidade e acesso, tenancy e assinatura, cadastros mestres, agentes de IA, integração e conectores, motor fiscal) têm fronteira rígida e não conhecem o produto que os chama (`instant-empresa/adr/0008` e `adr/0014`).

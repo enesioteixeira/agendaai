@@ -1,5 +1,7 @@
 # AGENTS.md — packages/db
 
+> **Spec:** `docs/00-spec-mensvra-channel.md` §5 e §4.2 — a fonte de verdade do produto; este arquivo descreve o módulo e suas invariantes.
+
 ## Propósito
 
 A **única porta para o banco** (Neon Postgres). Exporta o Prisma Client com a extension de tenancy (injeta `empresaId` em toda query/escrita via AsyncLocalStorage), o `runWithTenant` e o resolver `slug → empresaId` da booking. Schema e migrations vivem aqui.

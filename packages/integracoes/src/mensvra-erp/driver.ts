@@ -1,7 +1,7 @@
 // Driver do Mensvra ERP — a integracao NATIVA da familia Mensvra.
 //
 // ⚠️ O ERP esta na Onda 0 e ainda NAO expoe esta API. O driver e escrito contra
-// o CONTRATO (docs/contratos/erp-chanel-v1.md), que o Channel define e o ERP
+// o CONTRATO (docs/contratos/erp-channel-v1.md), que o Channel define e o ERP
 // implementa nas Ondas de vendas e financeiro. Ate la ele roda contra o sandbox
 // de fixtures (`sandbox.ts`), e e assim que o resto da Fase G avanca sem ficar
 // esperando outro produto.
