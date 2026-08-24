@@ -9,7 +9,7 @@
 Este é o **spec consolidado** do Mensvra Channel e a **fonte de verdade** do produto. Ele substitui, como referência, o conjunto `docs/01–12` + `CLAUDE.md` + o spec de front end de 2026-08-21, e reconcilia quatro coisas que até aqui não concordavam entre si:
 
 1. **O que os documentos do produto diziam** (docs 01–12, CLAUDE.md) — escritos em momentos diferentes, com três réguas de roadmap e afirmações de status que o código não sustentava.
-2. **O que a empresa decidiu** (`instant-empresa`): a régua única de estágios E0–E8, o catálogo de requisitos (293 antes desta entrega, 306 depois dela), os ADRs 0001–0012, a tabela de preço da Onda 1, o que o jurídico exige antes do primeiro cliente, e o que a entrega e a demonstração exigem do produto.
+2. **O que a empresa decidiu** (`instant-empresa`): a régua única de estágios E0–E8, o catálogo de requisitos (293 antes desta entrega, 306 depois dela), os ADRs 0001–0017, a tabela de preço da Onda 1, o que o jurídico exige antes do primeiro cliente, e o que a entrega e a demonstração exigem do produto.
 3. **O que o código faz de fato** (inventário do repositório em 2026-08-22).
 4. **A primeira auditoria formal dos requisitos do Channel (2026-08-22)** — os 142 códigos P1 (atendimento) e P2 (motor de vendas) do catálogo conferidos um a um contra o código, com revisão cética: **1 entregue, 36 parciais, 105 não iniciados**.
 
@@ -2312,7 +2312,7 @@ O arquivo se chama `docs/contratos/erp-channel-v1.md` — renomeado nesta entreg
 | Versionamento | `/v1` fixo; campo novo opcional não quebra; incompatível exige `/v2` com os dois no ar | — |
 | Divisão de responsabilidade | catálogo/estoque/fiscal/financeiro e emissão do Pix: ERP; conversa, agente, proposta/confirmação e **régua de cobrança**: Channel | — |
 
-O lado ERP está na Onda 0 e expõe 2 dos 8 endpoints; até lá o sandbox (`sandbox.ts`) é a implementação de referência e `driver.test.ts` é o teste de conformidade que o ERP real terá de passar.
+O lado ERP expõe 2 dos 8 endpoints e o restante entra em E5, quando o Mensvra ERP volta a ser desenvolvimento ativo; até lá o sandbox (`sandbox.ts`) é a implementação de referência e `driver.test.ts` é o teste de conformidade que o ERP real terá de passar.
 
 ### 15.5 Ligar o pacote: sincronização, fila de saída, webhook por tenant, CRM mínimo
 
@@ -2536,7 +2536,9 @@ O contexto "tenancy e assinatura" do ADR 0008 nasce como módulo com fronteira r
 
 ### 17.1 Planos como entidade e eixos de limite
 
-Tabela da empresa (`04-precificacao/README.md` §5 e §4) e o que o seed grava hoje (`packages/db/prisma/seed.ts`):
+**A fonte do preço é o acervo, não este documento.** A tabela vive em `instant-empresa/04-precificacao/README.md` §5 e §4, e a regra da empresa é que número não se copia entre documentos — duas cópias divergem no dia em que uma delas muda. A coluna abaixo é **transcrição datada de 2026-08-23**, e existe só para tornar visível a distância entre o que a empresa decidiu e o que o código faz; divergência entre ela e o acervo é erro **deste** documento. (O §26 copia o catálogo de requisitos e isso é legítimo por outro motivo: lá existe uma catraca — `scripts/verificar-spec.mjs` — que reprova quando as duas cópias divergem. Preço não tem catraca, e por isso não ganha cópia autoritativa aqui.)
+
+O que o seed grava hoje (`packages/db/prisma/seed.ts`), lado a lado com a transcrição:
 
 | Plano | Preço/mês (empresa) | Seed hoje | Limites no seed | API no seed |
 |---|---|---|---|---|
