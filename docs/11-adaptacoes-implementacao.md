@@ -39,6 +39,23 @@ A versão anterior de `identidadeDeMensagem` procurava o telefone **antes** de c
 
 A regra que ficou: **o endereço da conversa decide a admissão antes de qualquer busca por remetente** (`conversaDireta` recusa `status@broadcast`, `@g.us`, `@newsletter` e `@broadcast`). Presa por `packages/canais/src/baileys/conector.test.ts`, com payloads reais do `diag-inbound.log`.
 
+## Divergência 18 — duas catracas deste repositório leem o acervo da empresa
+
+**O desenho dizia:** o repositório do produto se verifica sozinho.
+
+**O que está implementado:** `scripts/verificar-spec.mjs` tem **duas** verificações cuja fonte de verdade vive fora daqui, em `instant-empresa/`:
+
+| Verificação | O que lê do acervo | Como resolve o caminho |
+|---|---|---|
+| Rastreabilidade de requisitos | `10-requisitos/catalogo.tsv` — status e estágio de cada código, e a evidência de cada `entregue` | `--catalogo`, ou `CATALOGO_REQUISITOS`, ou o padrão `../instant-empresa/10-requisitos/catalogo.tsv` |
+| Transcrição de preço (§17.1 do spec) | `04-precificacao/README.md` — todo valor em reais que o spec transcreve precisa existir lá | derivado da pasta do catálogo (`../04-precificacao/README.md`) |
+
+**Por quê:** as duas existem para impedir que este repositório afirme algo que a empresa não decidiu — é o defeito que a entrega de 2026-08-22 passou o dia corrigindo. Verificar contra a fonte é o ponto; copiar a fonte para cá recriaria a divergência que a catraca previne.
+
+**O que isso custa, e é o que fica registrado:** as duas quebram juntas se o acervo mudar de nome, de lugar, ou se alguém clonar este repositório sem ele ao lado. Hoje isso não é problema — os dois vivem lado a lado e o rename de 2026-08-23 já as atravessou. Morde meses depois, quando alguém mexer na estrutura de pastas e não souber que existe um segundo repositório do outro lado da verificação.
+
+**Gatilho para voltar ao desenho:** o dia em que este repositório for clonado sozinho (esteira em máquina limpa, contribuidor externo, CI sem o acervo). Aí a catraca precisa **degradar com aviso** em vez de reprovar — sem o acervo ao lado ela não pode afirmar nada, e reprovar por ausência de arquivo transformaria a proteção em obstáculo. O caminho já é configurável por variável de ambiente, que é metade do trabalho.
+
 ## Nota — os packages se chamavam `@atende/*`, e deixaram de se chamar em 2026-08-23
 
 **Resolvido.** Durante quase todo o desenvolvimento os packages foram `@atende/core`, `@atende/db`, `@atende/ui`, enquanto o produto já era Mensvra Channel. Era dívida consciente, não esquecimento: renomear o escopo toca todo import do monorepo, os `paths` do tsconfig, o `transpilePackages` e o nome do repositório — churn grande, risco real de quebrar o deploy, e ganho zero para quem usa o produto, porque o nome do package não aparece em lugar nenhum da tela.

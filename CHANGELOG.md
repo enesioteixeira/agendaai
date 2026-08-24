@@ -28,6 +28,15 @@ Estágio E1. Nada aqui foi publicado: as migrations abaixo existem só no banco 
 
 - **Catraca de transcrição de preço.** A regra da empresa é que número não se copia entre documentos, porque duas cópias divergem no dia em que uma muda. O §17.1 copia mesmo assim — comparar o que a empresa decidiu com o que o seed grava é o trabalho daquela seção. O que faltava era o que torna a cópia legítima: `scripts/verificar-spec.mjs` agora extrai todo valor em reais da coluna da empresa e reprova se algum não existir em `instant-empresa/04-precificacao/README.md`. Preço mudado no acervo e não aqui reprova o build. **Verificada falhando** antes de entrar — catraca que ninguém viu reprovar é decoração.
 
+### Corrigido — o spec prescrevia uma injeção de SQL achando que prescrevia a proteção
+
+- **`SET LOCAL` virou `set_config`, e a diferença é de segurança.** O §4.2 mandava abrir a transação com `SET LOCAL app.tenant_id`. O comando `SET` — com ou sem `LOCAL` — **não aceita parâmetro vinculado**, então segui-lo obriga a interpolar o identificador do tenant na string SQL: injeção no exato ponto onde ela seria mais grave, porque quem controla aquele valor controla o predicado de isolamento de todos os outros. O certo é `SELECT set_config('app.tenant_id', $1, true)`, que recebe o valor como parâmetro e limita o efeito à transação — é o que a implementação de referência faz, com o motivo escrito no arquivo. Corrigido em §4.2 (duas vezes), §23 (duas) e §27.1, e a precisão entrou também no `instant-empresa/adr/0014`.
+- **Lacuna é pior quando vem em forma de receita.** Faltar uma peça deixa buraco; prescrever a errada **constrói** o buraco e ainda dá a quem seguiu a sensação de ter copiado a proteção. Por isso o §4.2 agora nomeia as **quatro** peças que se copiam juntas — papel `NOSUPERUSER NOBYPASSRLS`, `set_config` em transação, catraca de tenant-por-transação e lista explícita de tabelas globais — e diz que as quatro falham do mesmo jeito silencioso.
+
+### Documentação — divergência 18 no doc 11
+
+- **Duas catracas deste repositório leem o acervo da empresa**: a de rastreabilidade (`catalogo.tsv`) e a de transcrição de preço (`04-precificacao/README.md`). É o preço de verificar contra a fonte em vez de copiá-la, e está registrado com o que custa: as duas quebram juntas se o acervo mudar de lugar ou se este repositório for clonado sozinho. O gatilho escrito é esse clone — aí a catraca precisa **degradar com aviso**, não reprovar por ausência de arquivo.
+
 ### Regras — uma emendada, três acrescentadas
 
 - **Regra 12 reescrita.** Passa a separar **proativo transacional** (lembrete, cobrança, régua, recibo — só canal oficial com template, e-mail ou Telegram após `/start`; nunca Baileys) de **campanha** (só pelo módulo de campanhas; no Baileys apenas sob dez travas simultâneas — desligada por padrão, por plano, teto diário por número, intervalo mínimo, janela horária, só opt-in registrado, termo de risco, pausa por saúde do número, auditoria, sem SLA). O conector continua sem método proativo genérico. É **exceção consciente** à recomendação técnica, decidida pelo dono do produto e registrada em `instant-empresa/adr/0013`.
