@@ -3,9 +3,9 @@
 // máquina — o worker é descartável (doc 01). Roda sob runWithTenant: cada
 // canal pertence a um tenant e a extension injeta o empresaId.
 
-import { crypto as cryptoCore } from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
-import type { ArmazenamentoAuth } from "@atende/canais";
+import { crypto as cryptoCore } from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
+import type { ArmazenamentoAuth } from "@mensvra/canais";
 
 const { cifrarSegredo, decifrarSegredo } = cryptoCore;
 

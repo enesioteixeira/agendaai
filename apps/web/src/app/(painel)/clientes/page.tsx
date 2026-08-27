@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 
-import { temEscopo } from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
-import { Badge, EstadoVazio, formatarData, formatarTelefone } from "@atende/ui";
+import { temEscopo } from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
+import { Badge, EstadoVazio, formatarData, formatarTelefone } from "@mensvra/ui";
 
+import { CabecalhoDaTela } from "@/componentes/CabecalhoDaTela";
 import { Listagem } from "@/componentes/Listagem";
+import { GatilhoRevelavel, PainelRevelavel, Revelavel } from "@/componentes/Revelavel";
 import { ClienteForm } from "@/modules/agenda/ClienteForm";
 import { lerSessao } from "@/lib/sessao";
 
@@ -39,23 +41,22 @@ export default async function ClientesPage() {
   const podeCriar = temEscopo(sessao, "clientes:criar");
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4 md:p-6">
-      <header>
-        <h1 className="text-[19px] font-semibold tracking-tight">Contatos</h1>
-        <p className="mt-1 text-[13px] text-texto-suave">
-          Quem já falou com você. Contatos criados pela conversa entram aqui como
-          provisórios — o nome vem do perfil do WhatsApp, não de um cadastro conferido.
-        </p>
-      </header>
-
-      {podeCriar ? (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-texto-fraco">
-            Novo contato
-          </h2>
-          <ClienteForm />
-        </section>
-      ) : null}
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
+      <Revelavel abertoInicialmente={podeCriar && clientes.length === 0}>
+        <CabecalhoDaTela
+          titulo="Contatos"
+          descricao="Quem já falou com você. Contatos criados pela conversa entram aqui como provisórios — o nome vem do perfil do WhatsApp, não de um cadastro conferido."
+          acoes={podeCriar ? <GatilhoRevelavel icone="pessoa">Novo contato</GatilhoRevelavel> : null}
+        />
+        {podeCriar ? (
+          <PainelRevelavel
+            titulo="Novo contato"
+            descricao="Para quem ainda não escreveu — quem manda mensagem entra sozinho."
+          >
+            <ClienteForm />
+          </PainelRevelavel>
+        ) : null}
+      </Revelavel>
 
       <section>
         <Listagem

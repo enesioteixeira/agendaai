@@ -15,7 +15,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { prisma } from "../client";
 import { prismaSemTenant } from "../unsafe";
 import { contextoTenantAtual } from "../tenancy";
-import { hashSenha, verificarSenha } from "@atende/core";
+import { hashSenha, verificarSenha } from "@mensvra/core";
 
 const VALIDADE_DIAS = 7;
 

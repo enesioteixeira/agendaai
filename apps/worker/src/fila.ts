@@ -25,6 +25,7 @@ export const FILAS = {
   iaTurno: "ia-turno",
   expirarPropostas: "expirar-propostas",
   expirarEnvios: "expirar-envios",
+  trocasDePlano: "trocas-de-plano",
 } as const;
 
 let instancia: PgBoss | null = null;
@@ -56,6 +57,7 @@ export async function iniciarFila(connectionString: string): Promise<PgBoss> {
   });
   await boss.createQueue(FILAS.expirarPropostas, { name: FILAS.expirarPropostas });
   await boss.createQueue(FILAS.expirarEnvios, { name: FILAS.expirarEnvios });
+  await boss.createQueue(FILAS.trocasDePlano, { name: FILAS.trocasDePlano });
 
   instancia = boss;
   return boss;

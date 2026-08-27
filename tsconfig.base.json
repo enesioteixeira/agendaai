@@ -12,46 +12,46 @@
     "isolatedModules": true,
     "baseUrl": ".",
     "paths": {
-      "@atende/core": [
+      "@mensvra/core": [
         "packages/core/src"
       ],
-      "@atende/core/*": [
+      "@mensvra/core/*": [
         "packages/core/src/*"
       ],
-      "@atende/db": [
+      "@mensvra/db": [
         "packages/db/src"
       ],
-      "@atende/db/*": [
+      "@mensvra/db/*": [
         "packages/db/src/*"
       ],
-      "@atende/canais": [
+      "@mensvra/canais": [
         "packages/canais/src"
       ],
-      "@atende/canais/*": [
+      "@mensvra/canais/*": [
         "packages/canais/src/*"
       ],
-      "@atende/ui": [
+      "@mensvra/ui": [
         "packages/ui/src"
       ],
-      "@atende/ui/*": [
+      "@mensvra/ui/*": [
         "packages/ui/src/*"
       ],
-      "@atende/dinheiro": [
+      "@mensvra/dinheiro": [
         "packages/dinheiro/src"
       ],
-      "@atende/dinheiro/*": [
+      "@mensvra/dinheiro/*": [
         "packages/dinheiro/src/*"
       ],
-      "@atende/ia": [
+      "@mensvra/ia": [
         "packages/ia/src"
       ],
-      "@atende/ia/*": [
+      "@mensvra/ia/*": [
         "packages/ia/src/*"
       ],
-      "@atende/integracoes": [
+      "@mensvra/integracoes": [
         "packages/integracoes/src"
       ],
-      "@atende/integracoes/*": [
+      "@mensvra/integracoes/*": [
         "packages/integracoes/src/*"
       ]
     }

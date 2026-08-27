@@ -1,17 +1,16 @@
 "use client";
 
+// O editor embutido de versão saiu daqui quando o Estúdio nasceu: persona,
+// provedor, ferramentas, bases, limites e playground não cabiam num item de
+// lista, e mantê-lo vivo criaria dois lugares para editar a mesma versão — que
+// é como uma delas passa a divergir em silêncio.
+
 import { useActionState } from "react";
 
-import { Botao } from "@atende/ui";
+import { Botao } from "@mensvra/ui";
 
-import { criarAgenteAction, salvarRascunhoAction, type EstadoAgente } from "./actions";
+import { criarAgenteAction, type EstadoAgente } from "./actions";
 
-const PROVEDORES = [
-  { valor: "anthropic", rotulo: "Anthropic (Claude)" },
-  { valor: "gemini", rotulo: "Google Gemini" },
-  { valor: "openai", rotulo: "OpenAI" },
-  { valor: "grok", rotulo: "xAI (Grok)" },
-] as const;
 
 const EXEMPLO_PERSONA =
   "Você é a Ana, atendente da Barbearia Central. Fale de forma simples e direta, " +
@@ -22,7 +21,9 @@ export function FormNovoAgente() {
   const [estado, action, enviando] = useActionState<EstadoAgente, FormData>(criarAgenteAction, {});
 
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-2 border border-borda bg-superficie p-4">
+    // Sem moldura própria: o formulário vive dentro do `PainelRevelavel` da
+    // lista, que já é o cartão — cartão dentro de cartão é ruído.
+    <form action={action} className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <label htmlFor="nome" className="text-[12px] font-semibold text-texto-suave">
           Nome do agente
@@ -66,74 +67,6 @@ export function FormNovoAgente() {
           <p role="alert" className="text-[12px] text-perigo">
             {estado.erro}
           </p>
-        ) : null}
-      </div>
-    </form>
-  );
-}
-
-export function FormEditarVersao({
-  versaoId,
-  persona,
-  provedor,
-  publicada,
-}: {
-  readonly versaoId: string;
-  readonly persona: string;
-  readonly provedor: string;
-  readonly publicada: boolean;
-}) {
-  const [estado, action, enviando] = useActionState<EstadoAgente, FormData>(
-    salvarRascunhoAction,
-    {},
-  );
-
-  return (
-    <form action={action} className="flex flex-col gap-3">
-      <input type="hidden" name="versaoId" value={versaoId} />
-
-      <textarea
-        name="persona"
-        defaultValue={persona}
-        required
-        minLength={20}
-        maxLength={8000}
-        rows={8}
-        // Versão publicada é imutável: é ela que as conversas em andamento estão
-        // usando, e deixar editar daria a impressão de que a mudança vale para
-        // quem já está falando com o agente.
-        readOnly={publicada}
-        className="resize-y rounded-2 border border-borda bg-superficie-2 px-3 py-2 text-[13px] leading-snug outline-none focus:border-acento read-only:opacity-70"
-      />
-
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2 text-[12px] text-texto-suave">
-          Provedor
-          <select
-            name="provedor"
-            defaultValue={provedor}
-            disabled={publicada}
-            className="rounded-2 border border-borda bg-superficie px-2 py-1 text-[13px] outline-none focus:border-acento"
-          >
-            {PROVEDORES.map((p) => (
-              <option key={p.valor} value={p.valor}>
-                {p.rotulo}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {!publicada ? (
-          <Botao type="submit" disabled={enviando}>
-            {enviando ? "Salvando…" : "Salvar rascunho"}
-          </Botao>
-        ) : null}
-
-        {estado.ok ? <span className="text-[12px] text-sucesso">Salvo.</span> : null}
-        {estado.erro ? (
-          <span role="alert" className="text-[12px] text-perigo">
-            {estado.erro}
-          </span>
         ) : null}
       </div>
     </form>

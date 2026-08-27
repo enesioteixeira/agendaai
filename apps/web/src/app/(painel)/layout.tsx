@@ -2,85 +2,59 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 
 import { AlternadorDeTema } from "@/componentes/AlternadorDeTema";
-import { NavLateral, type GrupoDeNavegacao } from "@/componentes/NavLateral";
-import { empresaDaSessao } from "@atende/db";
+import { Espinha, type SecaoDaEspinha } from "@/componentes/Espinha";
+import { Simbolo } from "@/componentes/Marca";
+import { empresaDaSessao } from "@mensvra/db";
+import { Icone } from "@mensvra/ui";
 
 import { agendaHabilitada } from "@/lib/flags";
-import { apagarSessao, lerSessao } from "@/lib/sessao";
+import { lerSessao } from "@/lib/sessao";
 import { logoutAction } from "@/modules/identidade/actions";
 
-// A navegação do produto. A ordem conta a história do Instant Channel: a conversa
-// primeiro (é o centro de gravidade), depois quem/o que atende (agentes, catálogo),
-// depois o encanamento (canais, integrações, chaves).
+// AS SEIS SEÇÕES DO PRODUTO.
 //
-// `ativo: false` marca módulo ainda não entregue. Preferimos mostrá-lo esmaecido a
-// escondê-lo: o painel comunica para onde o produto vai, e um item que aparece só no
-// dia da entrega faz o usuário reaprender a navegação a cada release.
-const GRUPOS: readonly GrupoDeNavegacao[] = [
+// A ordem conta a história do Mensvra Channel: primeiro o que ele MEDE, depois a
+// conversa (o centro de gravidade), depois com quem se conversa, depois quem
+// atende no seu lugar, depois o que se vende, e por último o encanamento.
+//
+// A espinha lista SEÇÕES, não telas — é isso que a mantém em 60px. O que existe
+// dentro de cada uma aparece na coluna contextual do `layout.tsx` da seção. Antes
+// desta mudança a lateral listava treze destinos de uma vez, e treze itens numa
+// coluna fixa é uma tabela de conteúdos, não uma navegação.
+//
+// `tambem` existe porque uma seção agrupa rotas sem prefixo comum: "Ajustes"
+// cobre `/configuracoes` e `/integracoes`, e sem isso a espinha apagaria
+// justamente quando o usuário está mais fundo dentro dela.
+const SECOES: readonly SecaoDaEspinha[] = [
+  { href: "/painel", rotulo: "Painel", icone: "painel" },
+  { href: "/inbox", rotulo: "Inbox", icone: "conversa" },
+  { href: "/clientes", rotulo: "Contatos", icone: "pessoas" },
   {
-    titulo: "Atender",
-    itens: [
-      { href: "/inbox", rotulo: "Inbox", icone: "conversa" },
-      { href: "/clientes", rotulo: "Contatos", icone: "pessoas" },
-    ],
+    href: "/agentes",
+    rotulo: "Estúdio",
+    icone: "agente",
+    tambem: ["/fluxos", "/conhecimento"],
   },
+  { href: "/catalogo", rotulo: "Catálogo", icone: "etiqueta", tambem: ["/pedidos"] },
   {
-    titulo: "Vender",
-    itens: [
-      { href: "/catalogo", rotulo: "Catálogo", icone: "etiqueta", ativo: false, selo: "em breve" },
-      { href: "/pedidos", rotulo: "Pedidos", icone: "carrinho", ativo: false, selo: "em breve" },
-    ],
-  },
-  {
-    titulo: "Automatizar",
-    itens: [
-      { href: "/agentes", rotulo: "Agentes de IA", icone: "agente" },
-      { href: "/conhecimento", rotulo: "Conhecimento", icone: "livro", ativo: false, selo: "em breve" },
-    ],
-  },
-  // "Atendimento" é a REGRA da operação — para onde a conversa vai, em quanto
-  // tempo, por que termina, o que o time responde pronto. Fica entre o que se
-  // faz (Atender/Vender/Automatizar) e o encanamento (Configurar) porque é isso
-  // que ele é: quem abre o painel no primeiro dia passa por aqui antes de
-  // conectar canal, e um grupo escondido dentro de "Configurar" faria a fila
-  // parecer detalhe técnico — quando é ela que decide se o cliente é respondido.
-  {
-    titulo: "Atendimento",
-    itens: [
-      { href: "/configuracoes/atendimento/filas", rotulo: "Filas", icone: "pessoas" },
-      {
-        href: "/configuracoes/atendimento/catalogos",
-        rotulo: "Motivos e etiquetas",
-        icone: "etiqueta",
-      },
-      {
-        href: "/configuracoes/atendimento/respostas",
-        rotulo: "Respostas rápidas",
-        icone: "conversa",
-      },
-    ],
-  },
-  {
-    titulo: "Configurar",
-    itens: [
-      { href: "/configuracoes/canais", rotulo: "Canais", icone: "antena" },
-      { href: "/integracoes", rotulo: "Integrações", icone: "plugue" },
-      { href: "/configuracoes", rotulo: "Configurações", icone: "engrenagem" },
-    ],
+    href: "/configuracoes",
+    rotulo: "Ajustes",
+    icone: "engrenagem",
+    tambem: ["/integracoes"],
   },
 ];
 
-// A agenda é módulo CONGELADO (doc 12 §1.2) e, desde a decisão de perfil de
-// cliente, saiu da superfície do produto: o comprador é distribuidor com
-// entrega, e um menu com "Profissionais", "Salas & bloqueios" e "Horário de
-// funcionamento" diz a ele que o produto não é para ele.
+// A agenda é módulo CONGELADO (doc 12 §1.2) e saiu da superfície do produto: o
+// comprador é distribuidor com entrega, e um menu com "Profissionais" e "Salas &
+// bloqueios" diz a ele que o produto não é para ele.
 //
-// O grupo só aparece com o sinalizador ligado — e as rotas também são fechadas
-// (`(painel)/agenda/layout.tsx`), porque esconder do menu e deixar a URL aberta
-// é meia medida: o link antigo continua circulando.
-const GRUPO_AGENDA: GrupoDeNavegacao = {
-  titulo: "Outros",
-  itens: [{ href: "/agenda", rotulo: "Agenda", icone: "calendario", selo: "congelado" }],
+// Só aparece com o sinalizador ligado — e as rotas também são fechadas em
+// `(painel)/agenda/layout.tsx`, porque esconder do menu e deixar a URL aberta é
+// meia medida: o link antigo continua circulando.
+const SECAO_AGENDA: SecaoDaEspinha = {
+  href: "/agenda",
+  rotulo: "Agenda",
+  icone: "calendario",
 };
 
 // Layout do painel — porta de entrada autenticada. Sem sessão válida, redireciona
@@ -101,73 +75,60 @@ export default async function PainelLayout({ children }: { children: ReactNode }
   //
   // Uma query por navegação no painel é barata perto de deixar o usuário preso
   // num app que aceita a sessão e recusa toda escrita.
+  //
+  // Quem apaga o cookie é a rota `/api/sair`, não este arquivo: o Next proíbe
+  // escrever cookie em Server Component, e a tentativa estourava ANTES do
+  // redirect — a sessão órfã virava "Algo deu errado" em vez de voltar ao
+  // login, exatamente no caso que esta checagem existe para resolver.
   const empresa = await empresaDaSessao(sessao.empresaId);
   if (!empresa) {
-    await apagarSessao();
-    redirect("/login?motivo=sessao-invalida");
+    redirect("/api/sair?motivo=sessao-invalida");
   }
 
-  const grupos = agendaHabilitada() ? [...GRUPOS, GRUPO_AGENDA] : GRUPOS;
-
-  const marca = (
-    <div className="flex items-center gap-2.5">
-      <span
-        aria-hidden
-        className="marca-simbolo grid h-8 w-8 shrink-0 place-items-center rounded-2 text-[15px] font-bold"
-      >
-        IC
-      </span>
-      <span className="text-[15px] font-semibold tracking-tight text-texto">Instant Channel</span>
-    </div>
-  );
-
-  const rodape = (
-    <div className="flex flex-col gap-3 border-t border-borda pt-3">
-      <AlternadorDeTema />
-      <form action={logoutAction}>
-        <button
-          type="submit"
-          className="w-full rounded-2 border border-borda px-2.5 py-1.5 text-[13px] text-texto-suave transition-colors hover:border-borda-forte hover:text-texto"
-        >
-          Sair
-        </button>
-      </form>
-    </div>
-  );
+  const secoes = agendaHabilitada() ? [...SECOES, SECAO_AGENDA] : SECOES;
 
   return (
-    // Uma coluna no celular, duas a partir de `md`. A versão anterior fixava
-    // 232px + 1fr em qualquer largura: no celular a lateral tomava a tela e o
-    // conteúdo ficava fora do viewport, sem nem dar para rolar até ele.
-    <div className="grid h-full min-h-screen grid-cols-1 bg-fundo md:grid-cols-[232px_1fr]">
-      {/* CELULAR — barra no topo com menu recolhível.
-          `<details>` nativo, e não estado de React: o layout é server component,
-          e um menu que depende de JS deixaria a navegação inacessível enquanto
-          o bundle carrega — justamente em conexão ruim, que é onde mais dói. */}
-      <details className="group border-b border-borda bg-superficie md:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between p-3 [&::-webkit-details-marker]:hidden">
-          {marca}
-          <span className="rounded-2 border border-borda px-2 py-1 text-[12px] text-texto-suave">
-            <span className="group-open:hidden">Menu</span>
-            <span className="hidden group-open:inline">Fechar</span>
+    // `h-dvh` e não `h-screen`: no celular a barra de endereço do navegador entra
+    // e sai, e `100vh` conta a altura de quando ela está escondida — o rodapé de
+    // navegação ficava sob a barra do Chrome exatamente na hora de tocá-lo.
+    <div className="flex h-dvh flex-col overflow-hidden bg-fundo md:flex-row">
+      <Espinha
+        secoes={secoes}
+        topo={
+          // O símbolo, não o logotipo por extenso: em 60px "MENSVRA" sairia com
+          // 7px de altura de letra. O nome completo vive no `aria-label`.
+          <span
+            className="block"
+            role="img"
+            aria-label={`Mensvra Channel — ${empresa.nome}`}
+            title={empresa.nome}
+          >
+            <Simbolo tamanho={28} className="rounded-2" />
           </span>
-        </summary>
-        <div className="flex flex-col gap-4 px-3 pb-3">
-          <NavLateral grupos={grupos} />
-          {rodape}
-        </div>
-      </details>
+        }
+        rodape={
+          <>
+            <AlternadorDeTema compacto />
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                aria-label="Sair"
+                title="Sair"
+                className="flex h-8 w-8 items-center justify-center rounded-2 text-[16px] text-texto-fraco transition-colors hover:bg-perigo-fraco hover:text-perigo"
+              >
+                <Icone nome="sair" aria-hidden />
+              </button>
+            </form>
+          </>
+        }
+      />
 
-      {/* DESKTOP — lateral fixa. */}
-      <aside className="hidden flex-col gap-6 overflow-y-auto border-r border-borda bg-superficie p-4 barra-fina md:flex">
-        <div className="px-1">{marca}</div>
-        <NavLateral grupos={grupos} />
-        <div className="mt-auto">{rodape}</div>
-      </aside>
-
-      {/* `min-h-0` deixa o filho rolar sozinho em vez de esticar a página — sem
-          ele, a inbox de altura total empurra o layout e o topo some. */}
-      <main className="min-h-0 min-w-0 overflow-auto barra-fina">{children}</main>
+      {/* `min-h-0` e `min-w-0` deixam o filho rolar sozinho em vez de esticar a
+          casca — sem eles, a inbox de altura total empurra o layout e a espinha
+          some. O `pb-14` no celular abre espaço para a barra fixa de baixo. */}
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden max-md:pb-14">
+        {children}
+      </main>
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import { listarInbox, runWithTenant } from "@atende/db";
-import { Badge, EstadoVazio, Icone, formatarRelativo } from "@atende/ui";
+import { listarInbox, runWithTenant } from "@mensvra/db";
+import { Badge, EstadoVazio, Icone, formatarRelativo } from "@mensvra/ui";
 
 import { FiltrosDaInbox } from "./FiltrosDaInbox";
 import { filtroDeConsulta, montarQuery, type FiltrosDaInbox as Filtros } from "./filtros";
@@ -16,7 +16,7 @@ import { CANAIS, ESTADOS, PRAZOS, type EstadoConversa, type TipoCanal } from "./
  * cliente; um layout custaria perder o filtro na URL.
  *
  * A CONSULTA NÃO MORA MAIS AQUI. Antes esta tela montava o próprio `findMany`;
- * agora chama `listarInbox` de `@atende/db`, que traz fila, prazo e "não lidas"
+ * agora chama `listarInbox` de `@mensvra/db`, que traz fila, prazo e "não lidas"
  * sem N+1 e — o que importa — calcula a situação do prazo com `situacaoDoPrazo`
  * do núcleo. Um segundo lugar decidindo o que é "perto de estourar" daria duas
  * respostas para a mesma conversa: a da lista e a do relatório.
@@ -64,7 +64,7 @@ export async function ListaDeConversas({
       className="flex min-h-0 flex-col border-r border-borda bg-superficie"
     >
       <header className="flex flex-col gap-3 border-b border-borda px-4 pb-3 pt-4">
-        <h1 className="text-[19px] font-semibold tracking-tight">Inbox</h1>
+        <h1 className="font-display text-[19px] font-bold tracking-[-0.03em]">Inbox</h1>
         <FiltrosDaInbox filtros={filtros} filas={filas} />
       </header>
 
@@ -119,8 +119,16 @@ export async function ListaDeConversas({
                           {c.naoLidas}
                         </span>
                       ) : null}
+                      {/* O horário é o da ÚLTIMA MENSAGEM, não o de
+                          `atualizadoEm`. `atualizadoEm` é `@updatedAt`: aplicar
+                          uma etiqueta, assumir a conversa ou roteá-la reescreve
+                          o campo, e a linha passava a dizer "há 2 min" sobre uma
+                          conversa parada desde ontem — logo abaixo do texto
+                          daquela mensagem antiga. Numa tela cujo trabalho é
+                          decidir quem responder primeiro, o carimbo errado não é
+                          detalhe estético. */}
                       <span className="shrink-0 text-[11px] text-texto-fraco">
-                        {formatarRelativo(c.atualizadoEm)}
+                        {formatarRelativo(c.ultimaMensagem?.criadoEm ?? c.criadoEm)}
                       </span>
                     </div>
 

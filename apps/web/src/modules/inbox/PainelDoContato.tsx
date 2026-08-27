@@ -1,4 +1,4 @@
-import { Badge, formatarData, formatarTelefone } from "@atende/ui";
+import { Badge, formatarData, formatarTelefone } from "@mensvra/ui";
 
 /**
  * A coluna 3: quem está do outro lado.
@@ -10,6 +10,13 @@ import { Badge, formatarData, formatarTelefone } from "@atende/ui";
  *
  * Os cartões de ERP e CRM (pedidos, títulos em aberto, negócios) entram na
  * Fase G, quando houver o que consultar.
+ *
+ * ELE NEM SEMPRE É COLUNA. Abaixo de `xl` não cabem três colunas, e antes desta
+ * mudança o painel era simplesmente `hidden` — telefone, e-mail e identidades
+ * do cliente deixavam de existir num notebook de 1366px com a lateral aberta, e
+ * no celular do vendedor em campo nunca existiram. A variante `gaveta` é o mesmo
+ * conteúdo dentro do modal de `ContatoEmGaveta`: some a borda que separava da
+ * coluna vizinha (não há vizinha) e o fundo próprio (o modal já tem o dele).
  */
 
 const TIPO_DE_IDENTIDADE: Record<string, string> = {
@@ -37,14 +44,20 @@ export interface ContatoDaConversa {
 export function PainelDoContato({
   contato,
   conversaIniciadaEm,
+  variante = "coluna",
 }: {
   readonly contato: ContatoDaConversa;
   readonly conversaIniciadaEm: Date;
+  readonly variante?: "coluna" | "gaveta";
 }) {
   return (
     <aside
       aria-label="Contexto do contato"
-      className="flex min-h-0 flex-col gap-4 overflow-y-auto border-l border-borda bg-superficie p-4 barra-fina"
+      className={
+        variante === "coluna"
+          ? "flex min-h-0 flex-col gap-4 overflow-y-auto border-l border-borda bg-superficie p-4 barra-fina"
+          : "flex flex-col gap-4"
+      }
     >
       <section>
         <h2 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-texto-fraco">

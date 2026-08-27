@@ -1,5 +1,7 @@
 # 02 — Modelo de Dados (ER multi-tenant por domínio)
 
+> **Status (2026-08-23): histórico.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§5, §18). Este documento continua valendo como **referência de nível de detalhe** — convenções de schema, unicidade sempre composta com o tenant, um diagrama ER por contexto e as decisões estruturais com trade-off —, e a nota de estado da LGPD logo abaixo (seção 1) continua verdadeira, agora com plano de reparo em spec §18. **Substituído:** o modelo vigente é o de spec §5; agenda, papéis por vertical e parte dos enums descrevem o produto anterior ao pivô.
+
 **Sumário executivo.** Este documento registra o modelo de dados completo do atende-ai: um único schema Postgres compartilhado por todos os tenants, com `empresaId` pervasivo, unicidade sempre composta com o tenant e isolamento garantido em camadas (Prisma Client Extension no MVP, RLS na Fase 2). O modelo está organizado por **bounded context** (identidade, agenda, clientes, atendimento, financeiro, contratos, fiscal, loja, plataforma, LGPD), com um diagrama ER por contexto, as unicidades compostas e os enums de cada domínio, e as decisões estruturais registradas com trade-off: **exclusion constraint Postgres com `tstzrange`** como juiz final da anti-sobreposição de agenda (SQL manual em migration, porque Prisma não a expressa), **models LGPD sem `@relation`** para que cascade delete jamais apague trilha, **arquivamento de mensagens >90 dias em R2** com ponteiro no banco, e **RBAC por escopos** com papéis padrão por vertical criados no onboarding. As regras invioláveis do `CLAUDE.md` raiz (tenancy, LGPD, centavos Int, UTC, `prisma migrate`) são premissas deste documento, não opções.
 
 ---
@@ -13,7 +15,7 @@ Valem para **todo** model salvo exceção explícita registrada aqui.
 | 1 | **IDs `cuid()`** | `id String @id @default(cuid())` em todos os models. Cuid é URL-safe, ordenável o suficiente e gerado no client (essencial para outbox transacional: o id existe antes do commit). UUID v4 descartado por índice menos amigável; autoincrement descartado por vazar cardinalidade entre tenants. |
 | 2 | **`empresaId` pervasivo** | Toda tabela de dados de tenant carrega `empresaId String` + índice. `unidadeId` entra onde o dado tem ancoragem física (agendamento, canal, cobrança, pedido, nota fiscal, provisionamento, lançamento). Exceções: models de **plataforma** (seção 10) e o catálogo global `Escopo`/`PlanoLicenca`. |
 | 3 | **Unicidade composta** | TODA unicidade é `@@unique([empresaId, ...])`. Exceções explícitas e fechadas: `Usuario.email` (global — um humano, um login, N tenants via vínculo), `Empresa.slug` (global — resolve a booking page por hostname) e models de plataforma. Qualquer outro `@unique` global em dado de tenant é bug de segurança. |
-| 4 | **Soft-delete `deletedAt`** | Obrigatório em models cujo conteúdo é **dado pessoal de titular**: `Usuario`, `Profissional`, `Cliente`, `IdentidadeCanal`, `NotaCliente`, `Conversa`, `Mensagem`, `Contrato`. Toda leitura filtra `deletedAt: null` (a extension de tenant injeta). Exclusão definitiva só via fluxo LGPD (anonimização auditada), nunca `DELETE` direto. |
+| 4 | **Soft-delete `deletedAt`** | Obrigatório em models cujo conteúdo é **dado pessoal de titular**: `Usuario`, `Profissional`, `Cliente`, `IdentidadeCanal`, `NotaCliente`, `Conversa`, `Mensagem`, `Contrato`. Toda leitura filtra `deletedAt: null` — **à mão, em cada consulta**. ⚠️ **A extension de tenancy NÃO injeta este filtro** (`packages/db/src/client.ts` só injeta `empresaId`); esta linha afirmava o contrário até 2026-08-22 e a afirmação era falsa. Exclusão definitiva só via fluxo LGPD (anonimização auditada), nunca `DELETE` direto. |
 | 5 | **Dinheiro em centavos `Int`** | Nenhum `Float/Decimal` monetário. Percentuais (split, ISS, sinal) em **basis points `Int`** (2,99% = 299) pela mesma razão. |
 | 6 | **Datas UTC** | `DateTime` sempre UTC no banco; conversão para o fuso da `Unidade` só na apresentação. `Unidade.fusoHorario` é IANA (`America/Sao_Paulo`). |
 | 7 | **Enums nomeados** | Todo campo de estado usa `enum` Prisma nomeado (`StatusAgendamento`, `EstadoConversa`...), nunca string livre. Valores em snake_case minúsculo; exceção herdada do ev-tracker: `StatusProposta` em MAIÚSCULAS (`PENDENTE/CONFIRMADA/EXPIRADA/REJEITADA`) — mantida para reuso do motor propose-confirm sem renomear estados em código provado. |
@@ -21,6 +23,14 @@ Valem para **todo** model salvo exceção explícita registrada aqui.
 | 9 | **Segredos cifrados** | Campos `*Cifrado(a)` armazenam AES-256-GCM via `packages/core/crypto`. Nunca texto puro, nunca exportados (regra inviolável 8). |
 | 10 | **PT-BR sem acentos** | Nomes de model e campo em português sem acento (`Cobranca`, `precoCentavos`); enums idem. |
 | 11 | **`prisma migrate` sempre** | Toda mudança de schema por migration versionada; as exclusion constraints (seção 3) e as policies RLS (Fase 2) vivem em **migration SQL manual** (`--create-only` + edição do `.sql`). |
+
+> ⚠️ **Estado real em 2026-08-22 — leia antes de confiar nesta seção.**
+>
+> Os cinco models de LGPD existem no schema. **O código não escreve em quatro deles.** `AccessLog`, `ConsentimentoLGPD`, `SolicitacaoLGPD` e `ConfigLgpd` têm zero escritas e zero leituras em todo o repositório; `ConfigLgpd` nunca é sequer criada no onboarding, então `retencaoMensagensDias @default(365)` é default de coluna, não comportamento. `AuditLog` tem exatamente **um** escritor (`transferirConversa`, desde hoje).
+>
+> **E `deletedAt` nunca é atribuído por ninguém.** Cerca de trinta consultas filtram `deletedAt: null` e nenhuma linha do produto jamais o define — o soft-delete é uma fachada que passa a impressão de que a exclusão está resolvida. Não há export, não há anonimização, não há cron de retenção.
+>
+> Isto não é dívida técnica comum: é obrigação legal descrita e não construída. Está registrado aqui em vez de na lista de pendências porque quem lê esta seção precisa saber que ela descreve o DESENHO.
 
 Nota de leitura dos diagramas: sintaxe Mermaid `erDiagram`; tipos simplificados (`string`, `int`, `boolean`, `datetime`, `json`); unicidades compostas indicadas em comentário do atributo ou na tabela "Unicidades e observações" de cada seção; entidades de outros contextos aparecem sem atributos (referência cruzada).
 
@@ -134,14 +144,14 @@ erDiagram
 **Decisões registradas**
 
 - **`unidadesPermitidas` como `json` (lista de ids), não join table.** A lista é pequena (raramente >5), é lida em toda request para montar o JWT e validada contra as `Unidade` do tenant no momento da escrita do vínculo. Join table daria FK integrity ao custo de um join a mais no caminho mais quente do sistema (emissão de sessão) — descartada; a validação na escrita + revalidação no login cobre o risco de unidade excluída.
-- **`ApiKey` sem unique global no hash.** A chave emitida tem o formato `ak_live_<id>_<segredo>`: o `<id>` (cuid, único por construção) resolve a linha e o tenant; o `<segredo>` é comparado contra `hashChave` em tempo constante. Isso evita a única alternativa (unique global em `hashChave`) que violaria a convenção 3. `rateLimitRpm` default vem do `PlanoLicenca` (só Pro+ tem API — flag `permiteApi`); o tenant pode configurar valor **menor**, nunca maior; estouro responde **HTTP 429** com `Retry-After`. Contadores de rate limit vivem na memória do worker/borda, não no banco.
+- **`ApiKey` sem unique global no hash.** A chave emitida tem o formato `ak_live_<id>_<segredo>` (descartado; vigente `ichl_live_` — spec §16): o `<id>` (cuid, único por construção) resolve a linha e o tenant; o `<segredo>` é comparado contra `hashChave` em tempo constante. Isso evita a única alternativa (unique global em `hashChave`) que violaria a convenção 3. `rateLimitRpm` default vem do `PlanoLicenca` (só Pro+ tem API — flag `permiteApi`); o tenant pode configurar valor **menor**, nunca maior; estouro responde **HTTP 429** com `Retry-After`. Contadores de rate limit vivem na memória do worker/borda, não no banco.
 - **`Escopo` global, `Papel` por tenant.** Escopos são vocabulário do produto (deploy adiciona, tenant não inventa); papéis são composição do tenant. A alternativa (escopos por tenant) permitiria "escopos fantasma" que nenhum código verifica — descartada.
 
 ---
 
 ## 3. Domínio `agenda`
 
-O coração do produto. A regra de ouro: **disponibilidade é sempre calculada no banco e a escrita concorrente é arbitrada por exclusion constraint** — cache nunca é juiz de horário (doc 03). `Profissional` é entidade própria, **opcionalmente** ligada a `Usuario`: o manicure que não acessa o painel existe na agenda mesmo sem login.
+Módulo congelado (spec §3.4). A regra de ouro: **disponibilidade é sempre calculada no banco e a escrita concorrente é arbitrada por exclusion constraint** — cache nunca é juiz de horário (doc 03). `Profissional` é entidade própria, **opcionalmente** ligada a `Usuario`: o manicure que não acessa o painel existe na agenda mesmo sem login.
 
 ```mermaid
 erDiagram
@@ -521,7 +531,7 @@ erDiagram
 | `TipoMensagem` | `texto`, `imagem`, `audio`, `video`, `documento`, `localizacao`, `interativo` |
 | `OrigemMensagem` | `cliente`, `arvore`, `ia`, `humano`, `sistema` |
 | `StatusEntrega` | `pendente`, `enviada`, `entregue`, `lida`, `falhou` |
-| `TipoProposta` | `criar_agendamento`, `remarcar_agendamento`, `cancelar_agendamento`, `gerar_cobranca`, `enviar_contrato` |
+| `TipoProposta` | `criar_agendamento`, `remarcar_agendamento`, `cancelar_agendamento`, `gerar_cobranca`, `enviar_contrato` (vigente: `montar_pedido`, `gerar_cobranca`, `enviar_contrato` — spec §7.2) |
 | `StatusProposta` | `PENDENTE`, `CONFIRMADA`, `EXPIRADA`, `REJEITADA` (herança ev-tracker) |
 | `StatusVersaoFluxo` | `rascunho`, `publicada`, `arquivada` |
 
@@ -687,7 +697,7 @@ erDiagram
 | `ConfigFinanceira` | `@@unique([empresaId])` | 1 por empresa |
 | `EtapaReguaCobranca` | `@@unique([empresaId, reguaId, ordem])` | Régua padrão do onboarding: lembrete D-3, cobrança D0, cobrança D+3, escalonamento humano D+7 |
 
-**Decisão registrada — envio da régua só pela API oficial.** As etapas da régua são envio **proativo** — logo `canalEnvio` só aceita `whatsapp_oficial` (template Meta aprovado) ou `email`. Baileys não aparece nem como opção do enum de envio da régua: a restrição é estrutural, não configurável (regra inviolável 12). Tenant só-Baileys vê as etapas de WhatsApp da régua desabilitadas com aviso claro no painel; a régua opera por e-mail (doc 06 §4).
+**Decisão registrada — envio da régua só pela API oficial.** As etapas da régua são envio **proativo** — logo `canalEnvio` só aceita `whatsapp_oficial` (template Meta aprovado) ou `email` (+ `telegram` após o `/start` do contato — spec §13). Baileys não aparece nem como opção do enum de envio da régua: a restrição é estrutural, não configurável (regra inviolável 12). Tenant só-Baileys vê as etapas de WhatsApp da régua desabilitadas com aviso claro no painel; a régua opera por e-mail (doc 06 §4).
 
 **Decisão registrada — Pix QR: copia-e-cola persistido, imagem on-demand.** O requisito pede Pix com QR Code. `Cobranca.pixCopiaECola` guarda o payload EMV retornado pelo Asaas na criação da cobrança — é o que se entrega em conversa (WhatsApp/Telegram: texto copiável) e no checkout. A **imagem** do QR não é persistida: é obtida on-demand via `PaymentProvider` (endpoint de QR do Asaas) ou renderizada no cliente a partir do copia-e-cola. Racional: a imagem é derivável do payload, e persistir binário por cobrança consumiria R2 sem valor durável.
 
@@ -1042,6 +1052,8 @@ Regras estruturais (do `CLAUDE.md`, repetidas por serem de schema): `Consentimen
 
 ## 12. Papéis padrão por vertical (criados no onboarding)
 
+> Matriz anterior ao pivô; vertical e papéis vigentes em spec §9 e §28.C — salão, clínica e advocacia saíram do enum `VerticalEmpresa`, hoje `distribuidor_alimentos`, `distribuidor_geral` e `outro`.
+
 O onboarding cria **4 papéis** (`Papel.sistema = true`) com nomes adaptados à vertical da `Empresa` e `PapelEscopo` populado conforme a matriz da seção 13. O Admin pode editar/clonar depois — os papéis padrão são ponto de partida, não camisa de força.
 
 | Papel canônico | Salão / Barbearia | Clínica | Advocacia |
@@ -1064,6 +1076,8 @@ Filosofia de cada papel:
 
 ## 13. Matriz papel × escopo
 
+> Matriz anterior ao pivô; vertical e papéis vigentes em spec §9 e §28.C.
+
 Legenda: ✓ concedido · — negado. **A restrição por unidade é ortogonal à matriz**: o escopo diz *o que* o papel pode; `VinculoUsuarioEmpresa.unidadesPermitidas` diz *onde* (a extension de tenant + o guard de escopo filtram por `unidadeId` quando o vínculo restringe). "Própria agenda" do Profissional é regra de aplicação (filtro `profissionalId` do vínculo), não escopo separado.
 
 | Escopo | Administrador | Gerente de Unidade | Recepcionista/Atendente | Profissional |
@@ -1078,6 +1092,7 @@ Legenda: ✓ concedido · — negado. **A restrição por unidade é ortogonal �
 | `clientes:excluir` (dispara fluxo LGPD) | ✓ | — | — | — |
 | `atendimento:responder` | ✓ | ✓ | ✓ | — |
 | `atendimento:assumir` (tirar conversa da fila) | ✓ | ✓ | ✓ | — |
+| `atendimento:supervisionar` (ver a carga do time e redistribuir conversas) | ✓ | ✓ | — | — |
 | `atendimento:configurar` (fluxos, árvores, prompts) | ✓ | ✓ | — | — |
 | `financeiro:cobrar` | ✓ | ✓ | ✓ | — |
 | `financeiro:relatorios` | ✓ | ✓ | — | — |

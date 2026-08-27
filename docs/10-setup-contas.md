@@ -1,5 +1,7 @@
 # Setup de contas — passo a passo
 
+> **Status (2026-08-23): operacional.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§13, §25). O checklist segue útil e é para ser seguido. Três ressalvas: o domínio `atende-ai.com.br` citado aqui é o **antigo** — o domínio da Mensvra será registrado no Estágio E0; a lista de contas ganha o **Mercado Pago** ao lado do Asaas (dois provedores de pagamento homologados — spec §13); e a ordem em que cada conta entra passa a ser a da régua de Estágios E0–E8 (spec §25), não a das fases deste documento.
+
 **Sumário executivo.** Este documento é o **checklist operacional** de todas as contas de serviço externas que o atende-ai depende, ordenadas por **quando você precisa de cada uma**: as três primeiras (Neon, Cloudflare, domínio) desbloqueiam o próximo commit funcional; as demais só entram quando o bloco correspondente do roadmap (doc 04) começa. Para cada serviço: link direto, passo a passo, se pede cartão, limites do free tier, o que copiar e **onde configurar** no repo (variável de ambiente, arquivo, ou GitHub Secret). Regras da casa: **um único e-mail** para todas as contas de serviço (recomendado: um alias/e-mail dedicado, ex. `atendeai@seudominio.com`); **1Password/Bitwarden** para guardar credenciais — nunca em `.txt` na área de trabalho; **cartão** só onde a coluna "Cartão?" dizer "Sim (verificação)" ou "Sim (uso)".
 
 ---
@@ -40,13 +42,13 @@
    **Use a versão com `-pooler`** no host (é o pgbouncer do Neon; é o que o adapter `pg` do Prisma espera — doc 03).
 4. Salve como `DATABASE_URL` no `.env` local do `packages/db`:
    ```bash
-   # C:\Users\raydo\atende-ai\packages\db\.env
+   # C:\Users\raydo\mensvra-channel\packages\db\.env
    DATABASE_URL="postgresql://...pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require"
    ```
 5. Rode a 1ª migration:
    ```bash
-   cd C:\Users\raydo\atende-ai
-   pnpm --filter @atende/db exec prisma migrate dev --name inicial
+   cd C:\Users\raydo\mensvra-channel
+   pnpm --filter @mensvra/db exec prisma migrate dev --name inicial
    ```
    Isso cria as tabelas do domínio `identidade` (Bloco 0/1) no Neon e commita a migration em `packages/db/prisma/migrations/`.
 
@@ -69,7 +71,7 @@
 4. **Workers & Pages** → **KV** → **Create namespace**:
    - Namespace: `atende-ai-config` (guarda config resolvida de tenant por slug — doc 09).
 5. **R2** → **Create bucket**:
-   - Bucket: `atende-ai-midia` — storage de mídia inbound (WhatsApp, imagens de comprovantes, PDFs de contratos).
+   - Bucket: `mensvra-midia` — storage de mídia inbound (WhatsApp, imagens de comprovantes, PDFs de contratos).
 6. **My Profile** → **API Tokens** → **Create Token** → template **Edit Cloudflare Workers**. Copie o token — vai virar `CLOUDFLARE_API_TOKEN` no GitHub Secrets (Fase F).
 7. Anote também o **Account ID** (canto direito do dashboard) — vira `CLOUDFLARE_ACCOUNT_ID`.
 
@@ -77,11 +79,13 @@
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
 - ID do KV namespace `atende-ai-config` (vai para `wrangler.jsonc` do `apps/web` quando o adapter OpenNext for configurado — fim do Bloco 0).
-- Nome do bucket R2 `atende-ai-midia`.
+- Nome do bucket R2 `mensvra-midia`.
 
 ---
 
-### 3. Domínio — `atende-ai.com.br` (ou o que você escolher)
+### 3. Domínio — `atende-ai.com.br` (domínio antigo — ver banner; ou o que você escolher)
+
+> Todos os hostnames `*.atende-ai.com.br` deste documento são do **domínio antigo** (ver banner). O domínio da Mensvra é registrado no Estágio E0 e substitui todos eles.
 
 - **Onde:** https://registro.br (domínios `.com.br`).
 - **Cartão?** Sim, para pagar (**R$ 40/ano** — este é o único custo praticamente inevitável do dia 1, doc 07).
@@ -105,7 +109,7 @@
 
 ## Fase B — Bloco 2 (agenda + booking + Google Calendar)
 
-### 4. Google Cloud — OAuth para Google Calendar
+### 4. Google Cloud — OAuth para Google Calendar (vigente: escopo `calendar.freebusy` e redirect `/api/gcal/callback` — doc 11 div. 7)
 
 - **URL:** https://console.cloud.google.com
 - **Cartão?** Não para OAuth (Calendar API é grátis; só cobra em Cloud Run/BigQuery, que não usamos).
@@ -259,6 +263,8 @@
 
 ### 10. Asaas — gateway com subcontas white-label
 
+> **Mercado Pago entra junto** (dois provedores de pagamento homologados — spec §13).
+
 - **URL:** https://www.asaas.com
 - **Cartão?** Não (não tem mensalidade).
 - **Custo:** por transação (do **cliente final do tenant**, não seu): Pix R$ 1,99 fixo · Boleto R$ 1,99 fixo · Cartão 3,49% + R$ 0,49. **A plataforma atende-ai não paga nada** — o custo fica com o tenant. O **split** de ~1% que você cobra em cima é receita adicional (doc 06 §5).
@@ -377,8 +383,8 @@ Se você quer avançar hoje, faça só a **Fase A**:
 
 1. ⏱️ **~5 min** — Cadastro no Neon → criar projeto `atende-ai` em `sa-east-1` → copiar `DATABASE_URL`.
 2. ⏱️ **~2 min** — Colar em `packages/db/.env`.
-3. ⏱️ **~1 min** — Rodar `pnpm --filter @atende/db exec prisma migrate dev --name inicial` — cria as tabelas no Neon.
-4. ⏱️ **~5 min** — Cadastro no Cloudflare → criar KV `atende-ai-config` + R2 `atende-ai-midia` → gerar API Token.
+3. ⏱️ **~1 min** — Rodar `pnpm --filter @mensvra/db exec prisma migrate dev --name inicial` — cria as tabelas no Neon.
+4. ⏱️ **~5 min** — Cadastro no Cloudflare → criar KV `atende-ai-config` + R2 `mensvra-midia` → gerar API Token.
 5. ⏱️ **~2 min** — Adicionar `DATABASE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` como GitHub Secrets.
 
 Isso libera o próximo passo do MVP (Bloco 1 — auth + onboarding). Domínio pode esperar. Fases B/C/D só quando cada bloco chegar.

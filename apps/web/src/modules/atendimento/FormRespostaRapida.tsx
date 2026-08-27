@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { Botao } from "@atende/ui";
+import { Botao } from "@mensvra/ui";
 
 import {
   AreaDeTexto,
@@ -39,7 +39,7 @@ export interface OpcaoDeFila {
  * composer, não parte do nome: guardá-la faria "prazo" e "/prazo" serem dois
  * atalhos distintos para o `@@unique([empresaId, atalho])`, e o composer
  * escolheria um deles por acaso. Quem digita a barra aqui não erra — a
- * normalização de `@atende/db` a remove — e por isso o prefixo aparece colado ao
+ * normalização de `@mensvra/db` a remove — e por isso o prefixo aparece colado ao
  * campo, para explicar como se usa sem transformar isso em regra de digitação.
  *
  * "Fila" restringe a resposta a uma fila; vazio vale para a empresa toda. É o

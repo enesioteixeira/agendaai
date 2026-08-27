@@ -1,9 +1,9 @@
 // Manuseio de cookie de sessão — a parte acoplada a next/headers (doc 08 §3.7:
-// separada da assinatura/verificação pura, que vive em @atende/core). Só isto
+// separada da assinatura/verificação pura, que vive em @mensvra/core). Só isto
 // fica no web; a lógica de JWT é portável e testável no core.
 
 import { cookies } from "next/headers";
-import { assinarSessao, verificarSessao, type SessaoPayload } from "@atende/core";
+import { assinarSessao, verificarSessao, type SessaoPayload } from "@mensvra/core";
 
 const COOKIE = "atende-sessao";
 

@@ -1,8 +1,8 @@
-import type { SituacaoPrazo } from '@atende/core'
-import type { NomeDeIcone } from '@atende/ui'
+import type { SituacaoPrazo } from '@mensvra/core'
+import type { NomeDeIcone } from '@mensvra/ui'
 
 // Os dois imports são `import type` de propósito, e isso não é estilo: este
-// módulo é lido por componentes `"use client"`, e `@atende/core` reexporta o
+// módulo é lido por componentes `"use client"`, e `@mensvra/core` reexporta o
 // módulo de cripto, que abre com `import crypto from "node:crypto"`. Import de
 // tipo é apagado na compilação; um import de VALOR do core aqui arrastaria
 // node:crypto para o bundle do navegador (o mesmo motivo está escrito em
@@ -71,7 +71,7 @@ export const ESTADOS: Record<EstadoConversa, AparenciaDoEstado> = {
 
 /**
  * Reexportado daqui para que nenhum componente `"use client"` da inbox precise
- * escrever `from '@atende/core'` — é neste arquivo que mora o aviso de por que
+ * escrever `from '@mensvra/core'` — é neste arquivo que mora o aviso de por que
  * esse import só pode ser de TIPO, e um `import type` que vira `import` num
  * arquivo qualquer não teria o aviso ao lado.
  */

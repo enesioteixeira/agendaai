@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 
-import { Botao, Icone } from "@atende/ui";
+import { Botao, Icone } from "@mensvra/ui";
 
 import { responderConversaAction, type EstadoAtendimento } from "@/modules/atendimento/actions";
 
@@ -58,7 +58,7 @@ type Modo = "resposta" | "nota";
 
 /**
  * Normalizador de BUSCA do atalho — deliberadamente mais permissivo que
- * `normalizarAtalho` de `@atende/db`, que é a forma canônica gravada e casada
+ * `normalizarAtalho` de `@mensvra/db`, que é a forma canônica gravada e casada
  * com o unique `(empresaId, atalho)`.
  *
  * Não reusamos aquela função porque ela mora num módulo que importa o Prisma

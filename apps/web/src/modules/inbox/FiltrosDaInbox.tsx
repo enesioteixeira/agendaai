@@ -1,4 +1,4 @@
-import { Icone } from "@atende/ui";
+import { Icone } from "@mensvra/ui";
 
 import {
   DONOS,

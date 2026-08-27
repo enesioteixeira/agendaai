@@ -11,7 +11,7 @@
 // Google é trocado por access_token a cada execução (o access dura 1h e o
 // cron roda a cada 10 min — não vale a pena persistir o access).
 
-import { crypto as cryptoCore } from "@atende/core";
+import { crypto as cryptoCore } from "@mensvra/core";
 
 const { cifrarSegredo, decifrarSegredo } = cryptoCore;
 import { prisma } from "../client";

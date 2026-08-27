@@ -1,10 +1,10 @@
 // Rota interna do Cron Trigger (worker.ts → scheduled). Autenticação por
 // CRON_SECRET (Bearer) — sem sessão: é job de plataforma. A lógica vive em
-// @atende/db (executarSyncGcal); aqui só o guard e o relatório.
+// @mensvra/db (executarSyncGcal); aqui só o guard e o relatório.
 
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
-import { executarSyncGcal } from "@atende/db";
+import { executarSyncGcal } from "@mensvra/db";
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const segredo = process.env.CRON_SECRET;

@@ -28,12 +28,12 @@
 //    certo apontando para dado alheio. Cada FK é resolvida por uma leitura sob
 //    o tenant antes da escrita — mesmo cuidado do `papelId` em `criarConvite`.
 //
-// Onde vivem os schemas: a regra 14 põe os contratos Zod em `@atende/core`, que
+// Onde vivem os schemas: a regra 14 põe os contratos Zod em `@mensvra/core`, que
 // é o contrato entre `apps/web` e `apps/worker`. Os schemas daqui validam a
 // borda DESTA camada (o que a server action entrega ao banco) e ainda não
 // cruzam processo, então nascem locais; quando o composer do worker precisar do
 // mesmo `atalho` normalizado, eles se mudam para
-// `@atende/core/atendimento/filas` sem mudar o comportamento.
+// `@mensvra/core/atendimento/filas` sem mudar o comportamento.
 
 import { z } from "zod";
 import { prisma, Prisma } from "../client";

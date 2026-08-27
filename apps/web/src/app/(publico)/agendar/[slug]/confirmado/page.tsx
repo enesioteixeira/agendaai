@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { runWithTenant, prisma, resolverEmpresaPorSlug } from "@atende/db";
-import { horaNoFuso, dataNoFuso } from "@atende/core";
+import { runWithTenant, prisma, resolverEmpresaPorSlug } from "@mensvra/db";
+import { horaNoFuso, dataNoFuso } from "@mensvra/core";
 
 // Confirmação da booking. Mostra APENAS o agendamento cujo id veio do
 // redirect, resolvido sob o tenant do slug — id de outro tenant cai no

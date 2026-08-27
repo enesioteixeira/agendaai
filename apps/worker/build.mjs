@@ -4,13 +4,13 @@
 // (tsconfig.base) porque o apps/web consome os packages como TS cru via
 // transpilePackages, e um regime só evita o conflito descrito no doc 11.
 // O efeito colateral é que o emit do tsc não serve para produção: ele não
-// acrescenta extensão nos imports relativos e resolve @atende/* para o
+// acrescenta extensão nos imports relativos e resolve @mensvra/* para o
 // FONTE TypeScript, de modo que `node dist/index.js` morre com
 // ERR_UNKNOWN_FILE_EXTENSION ao tentar carregar packages/core/src/index.ts.
 // Além disso o tsc emitia em dist/apps/worker/src/, e não em dist/.
 //
 // A saída aqui é um bundle único: o código do repositório (worker + packages
-// @atende/*) entra no arquivo; tudo que vem de node_modules fica externo e é
+// @mensvra/*) entra no arquivo; tudo que vem de node_modules fica externo e é
 // resolvido em runtime, porque a imagem carrega node_modules e o client
 // gerado do Prisma.
 
@@ -24,7 +24,7 @@ const raiz = dirname(fileURLToPath(import.meta.url));
  * Marca como externo tudo que não é do repositório.
  *
  * A regra é por origem, não por lista: qualquer import que não seja relativo
- * e não seja `@atende/*` mora em node_modules e continua lá. Assim a adição
+ * e não seja `@mensvra/*` mora em node_modules e continua lá. Assim a adição
  * de uma dependência nova não exige tocar neste arquivo — que é exatamente o
  * tipo de manutenção que se esquece e só aparece quebrando o deploy.
  */
@@ -34,7 +34,7 @@ const externoForaDoRepo = {
     construtor.onResolve({ filter: /.*/ }, (args) => {
       if (args.kind === "entry-point") return null;
       const id = args.path;
-      const doRepo = id.startsWith(".") || id.startsWith("/") || id.startsWith("@atende/");
+      const doRepo = id.startsWith(".") || id.startsWith("/") || id.startsWith("@mensvra/");
       return doRepo ? null : { path: id, external: true };
     });
   },

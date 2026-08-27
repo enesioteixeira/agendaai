@@ -1,8 +1,10 @@
 # AGENTS.md — packages/dinheiro
 
+> **Spec:** `docs/00-spec-mensvra-channel.md` §13 — a fonte de verdade do produto; este arquivo descreve o módulo e suas invariantes.
+
 ## Propósito
 
-Aritmética de dinheiro sobre **inteiros**, com escala explícita: soma, subtração, multiplicação por quantidade, arredondamento com modo declarado e **rateio que fecha** (a sobra de centavo é distribuída, nunca perdida nem inventada). Cópia adaptada de `@instanterp/dinheiro`.
+Aritmética de dinheiro sobre **inteiros**, com escala explícita: soma, subtração, multiplicação por quantidade, arredondamento com modo declarado e **rateio que fecha** (a sobra de centavo é distribuída, nunca perdida nem inventada). Cópia adaptada de `@mensvra-erp/dinheiro`.
 
 Existe porque a **regra inviolável 16** manda guardar valor monetário em centavos (Int) — e porque `0.1 + 0.2 !== 0.3` deixa de ser curiosidade quando vira a diferença entre o pedido e o boleto.
 
@@ -23,13 +25,13 @@ Existe porque a **regra inviolável 16** manda guardar valor monetário em centa
 
 ## Dependências
 
-Nenhuma. Importado por: `@atende/ui` (`formato/numero.ts`) e, a partir da Fase F, pelo domínio de catálogo/pedidos/cobrança.
+Nenhuma. Importado por: `@mensvra/ui` (`formato/numero.ts`) e, a partir da Fase F, pelo domínio de catálogo/pedidos/cobrança.
 
 ## Comandos
 
 ```bash
-pnpm --filter @atende/dinheiro typecheck
-pnpm --filter @atende/dinheiro test
+pnpm --filter @mensvra/dinheiro typecheck
+pnpm --filter @mensvra/dinheiro test
 ```
 
 ## Estado atual

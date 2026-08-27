@@ -7,7 +7,7 @@
 // que o outro nao recebe.
 
 import OpenAI from "openai";
-import type { OpcoesResponder, RespostaAgente, ToolDoTurno } from "@atende/core";
+import type { OpcoesResponder, RespostaAgente, ToolDoTurno } from "@mensvra/core";
 
 import { TIMEOUT_IA_MS } from "./http";
 

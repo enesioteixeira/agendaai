@@ -1,4 +1,4 @@
-// Porta pública do @atende/db. prismaSemTenant NÃO é exportado daqui —
+// Porta pública do @mensvra/db. prismaSemTenant NÃO é exportado daqui —
 // quem precisa dele importa ./unsafe explicitamente (e o lint decide se pode).
 
 export { prisma, Prisma, type PrismaTenant } from "./client";
@@ -39,6 +39,28 @@ export {
   type UsoDoMesApurado,
   type LimitesVigentes,
 } from "./plataforma/uso";
+export {
+  cargaDoTime,
+  esperaPorFila,
+  destinosDeTransferencia,
+  transferirConversa,
+  type CargaDoTime,
+  type PessoaDoTime,
+  type SituacaoDaFila,
+  type DestinoDeTransferencia,
+} from "./atendimento/supervisao";
+export {
+  catalogoDePlanos,
+  resumoDoPlano,
+  solicitarTrocaDePlano,
+  cancelarTrocaPendente,
+  aplicarTrocasVencidas,
+  type PlanoDoCatalogo,
+  type ResumoDoPlano,
+  type OpcaoDeTroca,
+  type TrocaPendenteResumida,
+  type ResultadoDaTroca,
+} from "./plataforma/planos";
 export {
   listarMotivosEncerramento,
   criarMotivoEncerramento,
@@ -89,3 +111,12 @@ export {
   type FiltroInbox,
   type ItemInbox,
 } from "./atendimento/filas";
+
+export {
+  gravarEventoCanal,
+  resolverCanalPorIdentificador,
+  type CanalResolvido,
+  type EventoParaGravar,
+} from "./atendimento/webhook";
+export * from "./atendimento/fluxo";
+export { anonimizarTitular, type ResultadoAnonimizacao } from "./lgpd/anonimizacao";

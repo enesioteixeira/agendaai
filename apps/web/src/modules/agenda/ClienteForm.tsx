@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { Botao } from "@atende/ui";
+import { Botao } from "@mensvra/ui";
 
 import {
   Campo,
@@ -20,10 +20,9 @@ export function ClienteForm() {
   );
 
   return (
-    <form
-      action={action}
-      className="flex flex-col gap-3 rounded-2 border border-borda bg-superficie p-4"
-    >
+    // Sem moldura própria: o único lugar que o usa é o `PainelRevelavel` de
+    // Contatos, que já é o cartão.
+    <form action={action} className="flex flex-col gap-3">
       <LinhaDeCampos>
         <Campo rotulo="Nome">
           <Entrada name="nome" required placeholder="Ana Souza" />

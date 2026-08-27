@@ -1,5 +1,5 @@
 {
-  "name": "@atende/integracoes",
+  "name": "@mensvra/integracoes",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -7,7 +7,6 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

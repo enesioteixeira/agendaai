@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { lerSessao } from "@/lib/sessao";
-import { temEscopo } from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
+import { temEscopo } from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
 import { GradeHorariosForm, type Intervalo } from "@/modules/agenda/GradeHorariosForm";
 import { horariosFuncionamentoSalvarAction } from "@/modules/agenda/actions";
 

@@ -1,5 +1,5 @@
 // MEDIÇÃO DE CONSUMO E TETO POR PLANO — o encontro das decisões puras de
-// `@atende/core/plataforma` com o banco.
+// `@mensvra/core/plataforma` com o banco.
 //
 // É o que faltava para existir cobrança. Os models (`PlanoLicenca`,
 // `AssinaturaPlataforma`, `UsoMensal`, `UsoIA`) e as decisões (`decidirTeto`,
@@ -27,7 +27,7 @@ import {
   type DecisaoDeTeto,
   type LimitesDoPlano,
   type UsoDeTokensDaExecucao,
-} from "@atende/core";
+} from "@mensvra/core";
 
 import { prisma } from "../client";
 import { contextoTenantAtual } from "../tenancy";

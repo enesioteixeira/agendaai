@@ -1,14 +1,22 @@
-# Ambiente local completo do Instant Channel.
+# Nome do projeto compose, explícito.
+#
+# Sem ele o Docker usa o nome do DIRETÓRIO — que é `infra` nos dois repositórios
+# do ecossistema. O resultado é que subir a infra de um produto declara os
+# containers do outro como órfãos, e um `docker compose down` derruba a stack
+# alheia sem avisar.
+name: mensvra-channel
+
+# Ambiente local completo do Mensvra Channel.
 #
 # Existe porque o produto não pode depender de conta em nuvem para ser
 # desenvolvido: banco, fila e armazenamento de mídia rodam aqui, e a troca para
 # Neon e R2 na hora de comercializar é de endereço e credencial, não de código.
 #
 #   docker compose -f infra/docker-compose.yml up -d
-#   DATABASE_URL="postgresql://instant:devlocal@localhost:55432/instant_channel" \
-#     pnpm --filter @atende/db exec prisma migrate deploy
-#   DATABASE_URL="postgresql://instant:devlocal@localhost:55432/instant_channel" \
-#     pnpm --filter @atende/db seed
+#   DATABASE_URL="postgresql://mensvra:devlocal@localhost:55432/mensvra_channel" \
+#     pnpm --filter @mensvra/db exec prisma migrate deploy
+#   DATABASE_URL="postgresql://mensvra:devlocal@localhost:55432/mensvra_channel" \
+#     pnpm --filter @mensvra/db seed
 #
 # As portas são deslocadas de propósito (55432, e não 5432) para não colidir com
 # um Postgres de sistema nem com o compose de outro projeto na mesma máquina.
@@ -16,17 +24,17 @@
 services:
   db:
     image: postgres:17-alpine
-    container_name: instant-pg-local
+    container_name: mensvra-pg-local
     environment:
-      POSTGRES_USER: instant
+      POSTGRES_USER: mensvra
       POSTGRES_PASSWORD: devlocal
-      POSTGRES_DB: instant_channel
+      POSTGRES_DB: mensvra_channel
     ports:
       - "55432:5432"
     volumes:
       - pg-dados:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U instant -d instant_channel"]
+      test: ["CMD-SHELL", "pg_isready -U mensvra -d mensvra_channel"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -36,10 +44,10 @@ services:
   # no token do Cloudflare.
   midia:
     image: minio/minio
-    container_name: instant-minio-local
+    container_name: mensvra-minio-local
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: instant
+      MINIO_ROOT_USER: mensvra
       MINIO_ROOT_PASSWORD: devlocal123
     ports:
       - "9000:9000" # API S3
@@ -61,11 +69,20 @@ services:
         condition: service_started
     entrypoint: >
       sh -c "
-      until mc alias set local http://midia:9000 instant devlocal123; do sleep 1; done &&
-      mc mb --ignore-existing local/atende-ai-midia &&
-      echo 'bucket atende-ai-midia pronto'
+      until mc alias set local http://midia:9000 mensvra devlocal123; do sleep 1; done &&
+      mc mb --ignore-existing local/mensvra-midia &&
+      echo 'bucket mensvra-midia pronto'
       "
 
 volumes:
+  # Nomes FIXOS, e não derivados do projeto.
+  #
+  # Por padrão o Docker prefixa o volume com o nome do projeto, então batizar o
+  # projeto criaria volumes novos e VAZIOS — banco zerado e, o que dói mais,
+  # sessão do WhatsApp perdida (ela vive em AuthStateBaileys, no Postgres).
+  # Fixando o nome, o volume que já existe continua sendo o mesmo depois de
+  # qualquer troca de nome do projeto.
   pg-dados:
+    name: infra_pg-dados
   midia-dados:
+    name: infra_midia-dados

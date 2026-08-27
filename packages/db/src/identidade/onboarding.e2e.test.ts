@@ -13,8 +13,9 @@ describe.skipIf(!url)("Bloco 1 — identidade E2E", () => {
     process.env.SESSION_SECRET = process.env.SESSION_SECRET ?? "teste-secret";
   });
 
-  it("cadastro cria empresa+admin+papéis; sessão traz 24 escopos; login confere senha", async () => {
+  it("cadastro cria empresa+admin+papéis; a sessão traz o catálogo inteiro; login confere senha", async () => {
     const { cadastroInicial } = await import("./onboarding");
+    const { CHAVES_ESCOPO } = await import("@mensvra/core");
     const { autenticar, montarSessao } = await import("./autenticacao");
 
     const sufixo = Date.now();
@@ -31,11 +32,19 @@ describe.skipIf(!url)("Bloco 1 — identidade E2E", () => {
     expect(r.empresaId).toBeTruthy();
     expect(r.papelAdminId).toBeTruthy();
 
-    // Admin recebe todos os 24 escopos do catálogo
+    // O ADMIN RECEBE O CATÁLOGO INTEIRO — comparado contra o catálogo, não
+    // contra um número escrito à mão.
+    //
+    // Aqui havia `toBe(24)`. O número não provava nada que o conjunto não
+    // provasse melhor, e envelhecia a cada escopo novo: quem acrescentasse um
+    // escopo legítimo via este e2e ficar vermelho por contagem, sem nenhuma
+    // pista de que o problema era o número e não o cadastro. Comparar o
+    // CONJUNTO cobre o mesmo — e cobre mais, porque pegaria 25 escopos com um
+    // deles errado, que a contagem deixaria passar.
     const sessao = await montarSessao(r.usuarioId, r.empresaId);
     expect(sessao).not.toBeNull();
     expect(sessao?.escopos).toContain("config:empresa");
-    expect(sessao?.escopos.length).toBe(24);
+    expect(new Set(sessao?.escopos)).toEqual(new Set(CHAVES_ESCOPO));
 
     // Login com senha certa funciona; senha errada não
     const ok = await autenticar({ email: `dona-${sufixo}@teste.com`, senha: "senha-forte-123" });

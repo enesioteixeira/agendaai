@@ -1,5 +1,5 @@
 {
-  "name": "@atende/db",
+  "name": "@mensvra/db",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@atende/core": "workspace:*",
+    "@mensvra/core": "workspace:*",
     "@prisma/adapter-pg": "^6.11.0",
     "@prisma/client": "^6.11.0",
     "pg": "^8.16.0"

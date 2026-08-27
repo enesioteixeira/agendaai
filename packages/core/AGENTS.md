@@ -1,5 +1,7 @@
 # AGENTS.md — packages/core
 
+> **Spec:** `docs/00-spec-mensvra-channel.md` §3 e §7 — a fonte de verdade do produto; este arquivo descreve o módulo e suas invariantes.
+
 ## Propósito
 
 Domínio **puro**: contratos Zod + serviços sem I/O, organizados por bounded context (doc 01 §4). É o coração testável — recebe dados, devolve decisões; quem orquestra I/O são os apps.
@@ -17,7 +19,7 @@ Cada domínio segue o trio `schemas.ts` (Zod = contrato de Server Actions, `/api
 
 ## O que NUNCA fazer
 
-- Nunca importar `@atende/db`, `@atende/canais`, `apps/*` ou SDK de provedor.
+- Nunca importar `@mensvra/db`, `@mensvra/canais`, `apps/*` ou SDK de provedor.
 - Nunca duplicar tipo que um schema já define.
 - Nunca colocar lógica de domínio em componente React ou route handler — ela pertence aqui.
 
@@ -28,8 +30,8 @@ Importa: `zod` (só libs). Importado por: `apps/web`, `apps/worker`, `packages/c
 ## Comandos
 
 ```bash
-pnpm --filter @atende/core typecheck
-pnpm --filter @atende/core test
+pnpm --filter @mensvra/core typecheck
+pnpm --filter @mensvra/core test
 ```
 
 ## Nota de dependências
@@ -52,7 +54,14 @@ pnpm --filter @atende/core test
   - `precos.ts` — `PRECO_POR_MODELO` (chave `provedor:modelo`) e o custo da execução em centavos. A tabela fica no **código** porque preço errado vira fatura errada, e os valores são **cotação de referência datada** (`COTACAO_DE_REFERENCIA`), a conferir contra a fatura do provedor antes de virar cobrança. Modelo fora da tabela cobra o preço mais caro conhecido — zero seria IA de graça e teto que nunca fecha. Há duas funções de propósito: `custoDaExecucaoCentavos` (inteiro, para a linha de `UsoIA`) e `custoDaExecucaoCentavosExato` (fracionário, o que o acumulador mensal soma — arredondar turno a turno zera o consumo de modelo barato)
   - `limites.ts` — `decidirTeto` (fail-closed, **não silencioso**: recusa o turno de IA e a conversa vai para fila humana + fluxo determinístico; avisa a 80% da franquia), `excedenteDoMesCentavos` (só as conversas acima do limite; plano sem IA não gera fatura, porque cobrar um vazamento do teto seria cobrar do cliente um bug nosso) e `podeCriar` (checagem de aplicação com motivo em PT-BR pronto para tela — a resposta a "estourou o limite" é upsell, não 500). **Convenção dos limites: zero = fora do plano, negativo = ilimitado**
   - `periodo.ts` — `mesReferencia` em UTC (é chave de `UsoMensal`; fuso local faria a mesma conversa cair em dois meses) e `mesSeguinte`, porque o excedente é cobrado no ciclo seguinte (doc 06 §1)
+  - `troca.ts` — `decidirTroca` e `fimDoCicloVigente`. **A assimetria é regra de dinheiro**: subir de plano vale na hora (quem pede mais limite já está esbarrando nele); descer vale no fim do ciclo (o mês corrente foi pago, e aplicar na hora abriria a pergunta "e o resto do mês?", que só teria resposta boa com proporcional, crédito e nota — nada disso existe). A checagem de aperto **não olha preço**: o que quebra a conta do cliente é limite menor que uso, e um plano lateral de mesmo preço pode ter isso. Recusa devolve a lista do que reduzir em vez de lançar — a tela precisa dela inteira. `fimDoCicloVigente` ancora sempre em `iniciadaEm`, nunca no vencimento anterior: quem assinou dia 31 vence 28 em fevereiro e volta ao 31 em março, e ancorar no encurtado faria a data andar para trás até fixar no 28 para sempre
   - ⚠️ **Não decide assinatura**: `AssinaturaPlataforma` (trial vencido, inadimplente) é portão de sessão, não de consumo, e ainda não tem decisão neste package
+- [x] **`atendimento/permissoes.ts`: quem pode agir sobre a conversa de quem.** Nasceu de um bug de DUPLICAÇÃO: a mesma regra vivia na tela (`souOAtendente` decidindo se o botão aparece) e no endpoint (o `where` do claim), escritas separadamente — e divergiram. A tela escondia "Devolver à fila" de quem não era o dono; a action exigia só `atendimento:responder` e filtrava por `estado: "humano"`, sem conferir propriedade. Como `"use server"` publica cada export como ENDPOINT, um POST tirava a conversa da mão de qualquer colega. ⚠️ **`fila_humano` NÃO significa "sem dono"**: `rotearConversa` grava o atendente escolhido pela distribuição sem tocar no estado, então a conversa que a CARTEIRA reservou para o vendedor do cliente fica ali já com dono — tratar o estado como sinônimo de "livre" fazia o primeiro colega que digitasse levar a conta. 13 testes, um por caso que era bug.
+- [x] **`identidade`: escopo `atendimento:supervisionar`** ("Ver a carga do time e redistribuir conversas"), concedido a administrador e gerente_unidade. Não existia nada no catálogo que significasse "agir sobre o trabalho de outra pessoa" — e a ausência não era neutra: a única proteção do trabalho alheio era a tela esconder o botão.
+- [x] **`atendimento/fluxo/`: o grafo do construtor visual**, puro — sem React, sem banco, e por isso importável tanto pelo canvas quanto pelo servidor que valida antes de publicar:
+  - `schemas.ts` — Zod (`zod/v4`) do nó, da aresta e do grafo. Os operadores de condição são um **enum fechado** avaliado por `switch` em TypeScript: DSL de tenant nunca passa por `eval`, e um operador novo tem de ser escrito aqui antes de existir
+  - `validacao.ts` — `validarGrafo`/`podePublicar`. Os erros que impedem publicação são os que quebrariam uma conversa real: nó inalcançável, beco sem saída, saída condicional sem "senão", e **`variavel_nao_coletada`** — a análise de fluxo de dados adiante com interseção, que acusa `{{variavel}}` usada num caminho que não a coletou. Este último pegou um erro no fluxo de exemplo do próprio repositório, que dizia em comentário que passava no validador
+  - `passos.ts` — `medirPassos` por BFS 0-1. Nó que não fala com o cliente (condição, ação) custa **zero turnos**: a régua responde "em quantas mensagens o cliente chega a uma pessoa/ao pedido", e contar nó interno como passo mediria o desenho em vez da conversa
 - [x] **E1 — `atendimento/filas/`: roteamento e prazo das filas**, puro (o instante entra por parâmetro, a carga e o último atendente vêm por parâmetro):
   - `roteamento.ts` — `escolherAtendente` nas quatro distribuições. Sem sorteio: distribuição que muda de resposta entre duas chamadas iguais não se explica para quem opera nem se testa. Empate de `carga` é resolvido pelo **menor `usuarioId`**, não pela ordem do array — senão o resultado passa a depender do `ORDER BY` da consulta. Invariante acima de tudo: nunca devolve quem não é **membro ativo** (conversa atribuída a quem saiu da fila é conversa que ninguém vê)
   - `horario.ts` — expediente da fila no formato que o schema do banco já documenta (`{ fuso, dias: { seg: [["08:00","18:00"]] } }`), validado por Zod. **Configuração malformada devolve 24 por 7 em vez de estourar**: `horarioJson` vem do tenant e uma fila mal preenchida não pode derrubar a entrada de conversa das outras. Expediente sem nenhuma faixa também é 24 por 7, e não "fechada para sempre" — fechada para sempre faria toda conversa nascer sem prazo, em silêncio. A conversão parede→UTC é local ao módulo de propósito: `agenda/` está CONGELADO e não pode entrar no caminho crítico do atendimento

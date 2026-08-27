@@ -4,21 +4,16 @@
 // CLAIM atômico por tenant e envia pelo conector do socket vivo. pg-boss segue
 // reservado aos jobs dos motores (Bloco 4) — o caminho humano não precisa de fila.
 //
-// ⚠️ LIMITAÇÃO CONHECIDA DO CLAIM. O claim marca `enviada` ANTES do envio, e o
-// enum `StatusEntrega` não tem um estado intermediário. Se o processo morrer
-// entre o claim e o `conector.enviar`, a mensagem fica `enviada` sem ter saído —
-// perda silenciosa, com ✓ na tela do atendente.
-//
-// Consertar exige `enviando` no enum + lease (o padrão do inbox do ev-tracker),
-// ou seja, uma MIGRATION — e o build do Workers Builds NÃO roda `migrate deploy`
-// (as migrations são aplicadas à mão contra o Neon). Subir o código antes da
-// coluna existir quebraria o envio inteiro em produção, então isto fica como
-// dívida coordenada: aplicar a migration primeiro, depois o código.
-//
-// Enquanto isso, o retry abaixo cobre o caso comum de verdade — oscilação de
-// rede durante o envio, que antes matava a mensagem na primeira exceção.
+// O claim reserva em `enviando` e só promove a `enviada` quando o conector
+// devolve o identificador externo. Antes havia um estado só para as duas
+// coisas: a mensagem era marcada `enviada` ANTES do envio, e morrer no meio
+// deixava ✓ na tela do atendente sem nada ter saído. A reserva órfã — worker
+// que não voltou — é fechada pela fila agendada `expirar-envios`, não por esta
+// varredura: ela roda a cada 3 segundos porque o cliente espera resposta, e
+// conferir um teto de dois minutos quarenta vezes por minuto seria consulta ao
+// banco para nada.
 
-import { prisma, registrarPrimeiraResposta, runWithTenant } from "@atende/db";
+import { prisma, registrarPrimeiraResposta, runWithTenant } from "@mensvra/db";
 import { conectorDoCanal } from "../sockets/gestor.js";
 import { listarMensagensPendentesBaileys } from "./plataforma.js";
 import { MAX_TENTATIVAS, deveTentarDeNovo, esperaDaTentativa } from "./reenvio.js";
@@ -34,10 +29,16 @@ async function enviarUma(m: {
   texto: string | null;
 }): Promise<void> {
   await runWithTenant({ empresaId: m.empresaId }, async () => {
-    // claim atômico: só um worker ganha a mensagem
+    // Claim atômico: só um worker ganha a mensagem. O carimbo da reserva sai
+    // junto, na mesma escrita — reserva sem carimbo é órfã que ninguém acha.
     const claim = await prisma.mensagem.updateMany({
-      where: { id: m.id, statusEntrega: "pendente" },
-      data: { statusEntrega: "enviada" }, // otimista; falha reverte p/ falhou
+      // `deletedAt: null` no claim, e não numa checagem antes: a anonimização
+      // pode acontecer entre a leitura da fila e este instante, e o que estava
+      // pendente sairia mesmo assim — mandando ao cliente uma mensagem que o
+      // produto acabou de se comprometer a apagar. Perder o claim é o
+      // comportamento certo aqui.
+      where: { id: m.id, statusEntrega: "pendente", deletedAt: null },
+      data: { statusEntrega: "enviando", envioReservadoEm: new Date() },
     });
     if (claim.count === 0) return;
 
@@ -61,9 +62,18 @@ async function enviarUma(m: {
           conversaId: m.conversaId,
           texto: m.texto ?? "",
         });
+
+        // Status e identificador externo entram na MESMA escrita.
+        //
         // O idExterno é o que amarra o recibo de entrega (✓✓ / lida) a esta
-        // linha — sem ele a mensagem sai, mas nunca sai do primeiro check.
-        await prisma.mensagem.update({ where: { id: m.id }, data: { idExterno } });
+        // linha. Gravá-lo depois de a mensagem já constar como `enviada` abria
+        // uma janela em que o recibo chegava e não encontrava a quem pertencia
+        // — o ack era descartado e a mensagem parava no primeiro check para
+        // sempre.
+        await prisma.mensagem.update({
+          where: { id: m.id },
+          data: { statusEntrega: "enviada", idExterno },
+        });
 
         // O prazo de primeira resposta fecha AQUI, quando a mensagem
         // efetivamente saiu — não quando o atendente apertou enviar. É o

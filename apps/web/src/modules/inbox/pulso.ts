@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma, runWithTenant } from "@atende/db";
+import { prisma, runWithTenant } from "@mensvra/db";
 
 import { lerSessao } from "@/lib/sessao";
 

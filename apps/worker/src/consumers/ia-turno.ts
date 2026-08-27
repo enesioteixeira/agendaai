@@ -8,7 +8,7 @@
 //  - não envia mensagem: grava `Mensagem` pendente e o outbox entrega (≤ 3 s),
 //    então todo o caminho de envio, retry e recibo é o mesmo do humano;
 //  - não decide nada sobre orçamento, PII ou classificação de erro: essas
-//    regras são puras e vivem em `@atende/core`, testadas isoladamente.
+//    regras são puras e vivem em `@mensvra/core`, testadas isoladamente.
 
 import {
   MAX_ITERACOES,
@@ -17,10 +17,10 @@ import {
   guardarAfirmacaoDeAcao,
   guardarNumeroSemFerramenta,
   textoFalhaIA,
-} from "@atende/core";
-import { podeUsarIA, prisma, registrarUsoDeIA, runWithTenant } from "@atende/db";
-import { responder } from "@atende/ia";
-import type { RespostaAgente } from "@atende/core";
+} from "@mensvra/core";
+import { podeUsarIA, prisma, registrarUsoDeIA, runWithTenant } from "@mensvra/db";
+import { responder } from "@mensvra/ia";
+import type { RespostaAgente } from "@mensvra/core";
 import type PgBoss from "pg-boss";
 
 import { FILAS, obterFila } from "../fila.js";
@@ -118,7 +118,17 @@ async function executarTurno(job: JobIaTurno): Promise<void> {
     // avisa o cliente quando ele ficaria esperando: sem chave configurada, a
     // conversa está em `bot_ia` e ninguém responderia nunca.
     console.warn(`[ia-turno] sem contexto (${resultado.motivo}) — conversa ${conversaId}`);
-    if (resultado.motivo === "sem-chave-do-provedor" || resultado.motivo === "agente-sem-versao-publicada") {
+    if (resultado.motivo === "chave-do-provedor-ilegivel") {
+      console.error(
+        `[ia-turno] a chave do provedor está gravada mas não abre — a ENCRYPTION_KEY mudou ` +
+          `desde que ela foi salva. Recadastre o segredo em Integrações. Empresa ${empresaId}.`,
+      );
+    }
+    if (
+      resultado.motivo === "sem-chave-do-provedor" ||
+      resultado.motivo === "chave-do-provedor-ilegivel" ||
+      resultado.motivo === "agente-sem-versao-publicada"
+    ) {
       await runWithTenant({ empresaId }, async () => {
         const conversa = await prisma.conversa.findUnique({
           where: { id: conversaId },

@@ -19,6 +19,12 @@ export const ESCOPOS: DefinicaoEscopo[] = [
   { chave: "clientes:excluir", modulo: "clientes", descricao: "Excluir cliente (dispara fluxo LGPD)" },
   { chave: "atendimento:responder", modulo: "atendimento", descricao: "Responder conversas" },
   { chave: "atendimento:assumir", modulo: "atendimento", descricao: "Assumir conversa da fila" },
+  // "Agir sobre a conversa de OUTRA pessoa." Nasceu porque não existia, e a
+  // ausência não era neutra: sem um escopo que significasse isso, a única
+  // proteção do trabalho alheio era a tela esconder o botão — e Server Action é
+  // endpoint. Fica entre `assumir` (pegar a que está livre) e `configurar`
+  // (mexer nas regras da operação), que é exatamente onde ele mora em poder.
+  { chave: "atendimento:supervisionar", modulo: "atendimento", descricao: "Ver a carga do time e redistribuir conversas" },
   { chave: "atendimento:configurar", modulo: "atendimento", descricao: "Fluxos, árvores, prompts" },
   { chave: "financeiro:cobrar", modulo: "financeiro", descricao: "Gerar cobranças" },
   { chave: "financeiro:relatorios", modulo: "financeiro", descricao: "Ver relatórios financeiros" },

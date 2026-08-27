@@ -99,6 +99,11 @@ model Empresa {
   // Fase D — agentes por tenant · Fase G — integrações de retaguarda
   agentesIA           AgenteIA[]
   versoesAgente       VersaoAgente[]
+  // Construtor de fluxo (doc 05 §3) — árvore de decisão versionada
+  fluxos              FluxoArvore[]
+  versoesFluxo        VersaoFluxo[]
+  nosFluxo            NoFluxo[]
+  arestasFluxo        ArestaFluxo[]
   integracoes         IntegracaoExterna[]
   mapeamentos         MapeamentoEntidade[]
   // Operação de atendimento e plataforma (E1)
@@ -109,6 +114,8 @@ model Empresa {
   assinaturas         AssinaturaPlataforma[]
   usoMensal           UsoMensal[]
   usoIA               UsoIA[]
+  trocasDePlano       TrocaDePlano[]
+  eventosCanal        EventoCanal[]
 }
 
 model Unidade {
@@ -619,6 +626,11 @@ enum OrigemMensagem {
 
 enum StatusEntrega {
   pendente
+  // Reservada por um worker, resultado ainda desconhecido. Existe para que
+  // "o atendente apertou enviar" e "a mensagem saiu" deixem de ser o mesmo
+  // estado — antes disto, morrer entre o claim e o envio deixava a mensagem
+  // marcada como enviada, com ✓ na tela, sem ter saído.
+  enviando
   enviada
   entregue
   lida
@@ -626,26 +638,47 @@ enum StatusEntrega {
 }
 
 model Canal {
-  id             String             @id @default(cuid())
-  empresaId      String
-  unidadeId      String?
-  tipo           TipoCanal
-  nome           String // ex.: "WhatsApp Recepção"
-  configCifrada  String? // tokens/segredos AES-256-GCM (regra 15)
-  statusConexao  StatusConexaoCanal @default(desconectado)
-  fluxoPadraoId  String? // FK lógica — FluxoArvore chega no Bloco 4
+  id                   String             @id @default(cuid())
+  empresaId            String
+  unidadeId            String?
+  tipo                 TipoCanal
+  nome                 String // ex.: "WhatsApp Recepção"
+  configCifrada        String? // tokens/segredos AES-256-GCM (regra 15)
+  /// Identificador do canal no provedor: `phone_number_id` (WhatsApp Cloud),
+  /// `ig_user_id` (Instagram) ou `page_id` (Messenger).
+  ///
+  /// É por ele que o webhook da Meta descobre de quem é a mensagem — os três
+  /// tipos chegam pelo MESMO endpoint, e o `empresaId` jamais vem do payload
+  /// (regra 3). Sem esta coluna a resolução teria de confiar no corpo da
+  /// requisição, que é exatamente o que a regra proíbe.
+  ///
+  /// ÚNICO GLOBAL, e é exceção deliberada à regra 2 (unicidade composta com o
+  /// tenant) pelo mesmo motivo do `Empresa.slug`: um número da Meta pertence a
+  /// uma conta só no mundo. Se dois tenants pudessem declarar o mesmo
+  /// identificador, a resolução ficaria ambígua — e ambiguidade aqui é entregar
+  /// a conversa de um cliente ao painel de outro.
+  identificadorExterno String?            @unique
+  statusConexao        StatusConexaoCanal @default(desconectado)
+  /// Quando `statusConexao` mudou pela última vez.
+  ///
+  /// Existe para a tela saber a IDADE do que está mostrando. Sem isso, um QR
+  /// gravado por um worker que morreu em seguida fica na tela para sempre, com
+  /// aparência de válido — e "escaneei e não aconteceu nada" vira mistério.
+  statusAtualizadoEm   DateTime?
+  fluxoPadraoId        String? // FK lógica — FluxoArvore chega no Bloco 4
   /// Agente de IA que atende as conversas novas deste canal. FK LÓGICA (mesmo
   /// padrão de `fluxoPadraoId`) para não criar ciclo Canal↔AgenteIA no Prisma.
   /// `NULL` = sem IA neste canal: é o desligado, sem coluna booleana extra.
-  agentePadraoId String?
-  ativo          Boolean            @default(true)
-  criadoEm       DateTime           @default(now())
+  agentePadraoId       String?
+  ativo                Boolean            @default(true)
+  criadoEm             DateTime           @default(now())
 
   empresa    Empresa            @relation(fields: [empresaId], references: [id])
   unidade    Unidade?           @relation(fields: [unidadeId], references: [id])
   conversas  Conversa[]
   mensagens  Mensagem[]
   authStates AuthStateBaileys[]
+  eventos    EventoCanal[]
 
   @@unique([empresaId, nome])
   @@index([empresaId])
@@ -660,6 +693,11 @@ model Conversa {
   estado             EstadoConversa
   atendenteUsuarioId String? // dono atual quando estado=humano
   fluxoVersaoId      String? // FK lógica — versão congelada (Bloco 4)
+  /// FK lógica para VersaoAgente — a versão de IA em que esta conversa começou.
+  /// "Publicar é congelar" (comentário do AgenteIA) só é verdade porque isto
+  /// existe: sem a coluna, o contexto resolvia a versão ativa a cada turno e
+  /// publicar trocava a persona no meio da conversa.
+  agenteVersaoId     String?
   noAtualId          String? // posição na árvore (Bloco 4)
   variaveis          Json? // coletadas pela árvore (Bloco 4)
   contextoJson       Json? // resumo vivo p/ a IA (Bloco 4)
@@ -698,6 +736,11 @@ model Conversa {
   // resposta, ordenada pelo prazo. Sem este índice é varredura da inbox toda.
   @@index([empresaId, prazoPrimeiraRespostaEm])
   @@index([empresaId, filaId, estado])
+  /// Carga por atendente — o `groupBy(['atendenteUsuarioId'])` da supervisão e
+  /// da distribuição por carga. Os outros três índices começam por estado, fila
+  /// ou prazo, e nenhum serve a esta pergunta: sem ele, "quanto cada um tem na
+  /// mão" varre a tabela inteira do tenant a cada refresh do painel do time.
+  @@index([empresaId, atendenteUsuarioId, estado])
 }
 
 /// Propose-confirm (regra inviolável 10): NENHUMA escrita disparada por IA
@@ -828,7 +871,7 @@ model VersaoAgente {
   numero           Int
   status           StatusVersaoAgente @default(rascunho)
   /// System prompt escrito pelo tenant. Entra no turno dentro de moldura
-  /// anti-injection — ver MOLDURA_DE_DADOS_NO_SYSTEM em @atende/core.
+  /// anti-injection — ver MOLDURA_DE_DADOS_NO_SYSTEM em @mensvra/core.
   persona          String
   provedor         String             @default("anthropic")
   modelo           String?
@@ -860,8 +903,8 @@ model IntegracaoExterna {
   id                   String              @id @default(cuid())
   empresaId            String
   categoria            CategoriaIntegracao
-  /// instant_erp | sankhya | omie | ploomes | asaas… — string livre porque o
-  /// catálogo de drivers vive em @atende/integracoes e cresce sem migration.
+  /// mensvra_erp | sankhya | omie | ploomes | asaas… — string livre porque o
+  /// catálogo de drivers vive em @mensvra/integracoes e cresce sem migration.
   tipo                 String
   nome                 String
   credenciaisCifradas  String
@@ -924,23 +967,27 @@ enum OrigemFeedback {
 }
 
 model Mensagem {
-  id             String          @id @default(cuid())
-  empresaId      String
-  canalId        String
-  conversaId     String
-  direcao        DirecaoMensagem
-  tipo           TipoMensagem    @default(texto)
-  origemMotor    OrigemMensagem
-  texto          String?
-  midia          Json? // ponteiros R2 (Bloco 3 mídia chega depois)
-  idExterno      String? // dedupe de webhook — unique composto abaixo
-  respostaA      String? // idExterno citado (propose-confirm, Bloco 4)
-  autorUsuarioId String? // quando origemMotor=humano
-  statusEntrega  StatusEntrega   @default(pendente)
-  criadoEm       DateTime        @default(now())
-  arquivadaEm    DateTime? // arquivamento >90d em R2 (doc 02 §14.2)
-  ponteiroR2     String?
-  deletedAt      DateTime?
+  id               String          @id @default(cuid())
+  empresaId        String
+  canalId          String
+  conversaId       String
+  direcao          DirecaoMensagem
+  tipo             TipoMensagem    @default(texto)
+  origemMotor      OrigemMensagem
+  texto            String?
+  midia            Json? // ponteiros R2 (Bloco 3 mídia chega depois)
+  idExterno        String? // dedupe de webhook — unique composto abaixo
+  respostaA        String? // idExterno citado (propose-confirm, Bloco 4)
+  autorUsuarioId   String? // quando origemMotor=humano
+  statusEntrega    StatusEntrega   @default(pendente)
+  // Instante do claim. É o que permite descobrir reserva órfã: `enviando` com
+  // carimbo velho é worker que morreu no meio, e vira `falhou` visível em vez
+  // de mensagem perdida em silêncio.
+  envioReservadoEm DateTime?
+  criadoEm         DateTime        @default(now())
+  arquivadaEm      DateTime? // arquivamento >90d em R2 (doc 02 §14.2)
+  ponteiroR2       String?
+  deletedAt        DateTime?
 
   empresa  Empresa  @relation(fields: [empresaId], references: [id])
   canal    Canal    @relation(fields: [canalId], references: [id])
@@ -955,6 +1002,55 @@ model Mensagem {
   // propósito: conversaId (cuid) já isola; índice enxuto vale mais (exceção
   // deliberada à convenção de prefixo, doc 02 §14.1).
   @@index([conversaId, criadoEm])
+}
+
+/// Evento recebido de webhook, à espera do worker.
+///
+/// EXISTE PORQUE O WEBHOOK CAI NO LUGAR ERRADO. A Meta entrega por HTTP, e o
+/// endereço público é o painel — que roda no workerd, com teto de 10 ms de CPU
+/// (doc 12 §2.2). Processar o inbound ali dentro é o mesmo erro que fez o turno
+/// de IA virar job: são várias consultas, e a Meta reentrega o que demora a
+/// responder 200.
+///
+/// Então o painel faz o mínimo — confere a assinatura, resolve o canal pelo
+/// registro (regra 3), grava aqui e responde 200 — e o worker drena. É a mesma
+/// forma do outbox de saída, invertida: lá a tabela `Mensagem` é a fila e o
+/// worker envia; aqui esta tabela é a fila e o worker recebe.
+///
+/// O efeito colateral é bom: com o worker fora do ar, os eventos se acumulam em
+/// vez de se perderem — e hoje o worker não tem destino de implantação.
+model EventoCanal {
+  id        String @id @default(cuid())
+  empresaId String
+  canalId   String
+  /// "mensagem" ou "recibo" — o que o parser do provedor produziu.
+  tipo      String
+  /// O evento já normalizado. Guardado como veio do parser para que uma
+  /// mudança de formato do provedor não exija reprocessar o payload cru.
+  payload   Json
+  /// Identificador do evento no provedor. Entra no unique porque a Meta
+  /// reentrega o mesmo evento quando o 200 demora, e reprocessar duplicaria a
+  /// conversa.
+  idExterno String
+
+  criadoEm     DateTime  @default(now())
+  processadoEm DateTime?
+  tentativas   Int       @default(0)
+  ultimoErro   String?
+
+  empresa Empresa @relation(fields: [empresaId], references: [id])
+  canal   Canal   @relation(fields: [canalId], references: [id])
+
+  /// `tipo` entra no unique porque um recibo carrega o id da MENSAGEM a que se
+  /// refere: sem ele, o recibo de entrega colidiria com a própria mensagem.
+  @@unique([empresaId, canalId, idExterno, tipo])
+  /// A varredura do worker: o que falta processar, na ordem de chegada. O
+  /// índice real é PARCIAL (`WHERE processadoEm IS NULL`, na migration) —
+  /// processado é a maioria esmagadora das linhas, e um índice cheio cresceria
+  /// para sempre servindo a uma consulta que só olha o começo. O Prisma não
+  /// declara índice parcial, então aqui fica a versão que ele entende e a
+  /// migration manda no banco.
+  @@index([criadoEm])
 }
 
 // Sessão WhatsApp (Baileys) persistida — a máquina do worker é descartável;
@@ -1230,6 +1326,49 @@ enum StatusAssinaturaPlataforma {
   cancelada
 }
 
+enum StatusTrocaDePlano {
+  pendente
+  aplicada
+  cancelada
+}
+
+/// O histórico de trocas de plano — pedidas, aplicadas e desistidas.
+///
+/// Por que uma linha e não só o `planoId` da assinatura: sem histórico, a
+/// pergunta "por que a fatura de setembro mudou?" não tem resposta, e é a
+/// pergunta que todo cliente faz. Subir de plano grava a linha JÁ aplicada;
+/// descer grava PENDENTE com a data em que passa a valer, porque o mês corrente
+/// foi pago e o cliente tem direito ao que comprou até o último dia.
+///
+/// `solicitadaPorUsuarioId` é String pura, sem relation, pela mesma razão dos
+/// models LGPD e do `DpaAceite`: trilha de dinheiro não pode sumir num cascade
+/// delete de usuário. Quem pediu a troca continua registrado depois de sair.
+model TrocaDePlano {
+  id                     String             @id @default(cuid())
+  empresaId              String
+  assinaturaId           String
+  planoDeId              String
+  planoParaId            String
+  /// "upgrade" | "downgrade" — o sentido decidido por `decidirTroca` no núcleo.
+  sentido                String
+  status                 StatusTrocaDePlano @default(pendente)
+  /// Quando passa a valer. Igual a `solicitadaEm` no upgrade; fim do ciclo no downgrade.
+  efetivaEm              DateTime
+  solicitadaEm           DateTime           @default(now())
+  solicitadaPorUsuarioId String
+  aplicadaEm             DateTime?
+  canceladaEm            DateTime?
+
+  empresa    Empresa              @relation(fields: [empresaId], references: [id])
+  assinatura AssinaturaPlataforma @relation(fields: [assinaturaId], references: [id])
+  planoDe    PlanoLicenca         @relation("PlanoDeOrigem", fields: [planoDeId], references: [id])
+  planoPara  PlanoLicenca         @relation("PlanoDeDestino", fields: [planoParaId], references: [id])
+
+  @@index([empresaId, status])
+  /// O varredor do worker pergunta exatamente isto: o que está pendente e já venceu.
+  @@index([status, efetivaEm])
+}
+
 model PlanoLicenca {
   id                   String  @id @default(cuid())
   chave                String  @unique // catálogo global — exceção prevista (doc 02 §2)
@@ -1244,8 +1383,20 @@ model PlanoLicenca {
   apiRateLimitRpm      Int     @default(60)
   ordem                Int     @default(0)
   ativo                Boolean @default(true)
+  /// Aparece na vitrine que o tenant vê ao trocar de plano?
+  ///
+  /// `false` é o plano negociado — o programa Fundadores tem preço congelado e
+  /// limites do Crescimento, e não pode ser escolhido por quem não foi
+  /// convidado. Quem JÁ está num plano não-público continua enxergando o dele:
+  /// a regra esconde da vitrine, não do contrato.
+  ///
+  /// Nasceu como comentário no seed ("não aparece em tabela pública"). Regra de
+  /// preço que mora só em comentário é regra que a primeira tela nova viola.
+  publico              Boolean @default(true)
 
   assinaturas AssinaturaPlataforma[]
+  trocasDe    TrocaDePlano[] @relation("PlanoDeOrigem")
+  trocasPara  TrocaDePlano[] @relation("PlanoDeDestino")
 }
 
 model AssinaturaPlataforma {
@@ -1259,8 +1410,9 @@ model AssinaturaPlataforma {
   /// Id da cobrança no provedor de pagamento, quando houver.
   idExternoCobranca String?
 
-  empresa Empresa      @relation(fields: [empresaId], references: [id])
-  plano   PlanoLicenca @relation(fields: [planoId], references: [id])
+  empresa Empresa        @relation(fields: [empresaId], references: [id])
+  plano   PlanoLicenca   @relation(fields: [planoId], references: [id])
+  trocas  TrocaDePlano[]
 
   @@index([empresaId, status])
 }
@@ -1316,4 +1468,132 @@ model DpaAceite {
   aceitoEm           DateTime @default(now())
 
   @@index([empresaId, aceitoEm])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CONSTRUTOR DE FLUXO — a árvore de decisão versionada (doc 05 §3)
+//
+// PUBLICAR É CONGELAR, exatamente como em VersaoAgente. Conversa em andamento
+// termina na versão em que começou (`Conversa.fluxoVersaoId`, que já existia
+// como FK lógica esperando estes models). Sem isso, editar um fluxo às 14h
+// corromperia toda conversa aberta às 13h59 — o bug clássico de builder de
+// chatbot que este produto recusa ter.
+//
+// POR QUE NÓ E ARESTA SÃO TABELAS, e não um único blob JSON na versão: o editor
+// salva movimento de nó a cada arraste, e reescrever o grafo inteiro a cada
+// gesto transformaria um fluxo de 80 nós numa escrita de centenas de KB por
+// segundo. Em tabela, mover um nó é um UPDATE de duas colunas. O JSON continua
+// existindo onde ele é bom — dentro de `NoFluxo.config`, que é polimórfico por
+// tipo e validado por discriminated union do Zod (@mensvra/core).
+// ═══════════════════════════════════════════════════════════════════════════
+
+model FluxoArvore {
+  id            String    @id @default(cuid())
+  empresaId     String
+  nome          String
+  ativo         Boolean   @default(true)
+  /// FK lógica para VersaoFluxo (evita ciclo de FK no Prisma) — mesmo padrão de AgenteIA.
+  versaoAtivaId String?
+  criadoEm      DateTime  @default(now())
+  atualizadoEm  DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  empresa Empresa       @relation(fields: [empresaId], references: [id])
+  versoes VersaoFluxo[]
+
+  @@unique([empresaId, nome])
+  @@index([empresaId, ativo])
+}
+
+model VersaoFluxo {
+  id          String            @id @default(cuid())
+  empresaId   String
+  fluxoId     String
+  numero      Int
+  status      StatusVersaoFluxo @default(rascunho)
+  /// Anotação do autor sobre o que mudou — aparece no histórico e no diff.
+  notas       String?
+  criadaEm    DateTime          @default(now())
+  publicadaEm DateTime?
+
+  empresa Empresa       @relation(fields: [empresaId], references: [id])
+  fluxo   FluxoArvore   @relation(fields: [fluxoId], references: [id], onDelete: Cascade)
+  nos     NoFluxo[]
+  arestas ArestaFluxo[]
+
+  @@unique([empresaId, fluxoId, numero])
+  @@index([empresaId, fluxoId, status])
+}
+
+enum StatusVersaoFluxo {
+  rascunho
+  publicada
+  arquivada
+}
+
+model NoFluxo {
+  id        String      @id @default(cuid())
+  empresaId String
+  versaoId  String
+  /// Estável dentro da versão: é o que as arestas referenciam, e o que sobrevive
+  /// ao diff entre versões. Não usar o `id` para isso — ele muda ao duplicar.
+  chave     String
+  tipo      TipoNoFluxo
+  /// Discriminated union por `tipo`, validada em @mensvra/core antes de gravar.
+  /// Config inválida não publica — a validação é na ESCRITA, não na execução.
+  config    Json        @default("{}")
+  /// Posição no canvas. Inteiro: a grade é de 8px e não existe meio pixel.
+  x         Int         @default(0)
+  y         Int         @default(0)
+
+  empresa       Empresa       @relation(fields: [empresaId], references: [id])
+  versao        VersaoFluxo   @relation(fields: [versaoId], references: [id], onDelete: Cascade)
+  arestasDaqui  ArestaFluxo[] @relation("ArestaDe")
+  arestasParaCa ArestaFluxo[] @relation("ArestaPara")
+
+  @@unique([empresaId, versaoId, chave])
+  @@index([empresaId, versaoId])
+}
+
+enum TipoNoFluxo {
+  inicio
+  mensagem
+  pergunta
+  condicao
+  acao
+  agente
+  humano
+  cobrar
+  fim
+}
+
+model ArestaFluxo {
+  id        String  @id @default(cuid())
+  empresaId String
+  versaoId  String
+  deNoId    String
+  paraNoId  String
+  /// Avaliadas EM ORDEM; a primeira verdadeira vence (doc 05 §3.3).
+  ordem     Int     @default(0)
+  /// A saída sem condição — o "senão". Toda saída condicional exige uma, e o
+  /// validador de publicação recusa o fluxo sem ela: conversa nunca pode ficar
+  /// sem saída.
+  ehPadrao  Boolean @default(false)
+  /// "e" | "ou" — um nível só, sem aninhamento.
+  logica    String  @default("e")
+  /// Condicao[] em JSON: { campo, operador, valor }. Operadores são enum fechado
+  /// e a avaliação é switch em TypeScript — NUNCA eval (config é input de usuário).
+  condicoes Json    @default("[]")
+  rotulo    String?
+  /// De qual saida nomeada do no de origem esta aresta parte. So o no `agente`
+  /// tem mais de uma (resolveu | proposta | falhou). Vazio = saida unica.
+  saida     String?
+
+  empresa Empresa     @relation(fields: [empresaId], references: [id])
+  versao  VersaoFluxo @relation(fields: [versaoId], references: [id], onDelete: Cascade)
+  deNo    NoFluxo     @relation("ArestaDe", fields: [deNoId], references: [id], onDelete: Cascade)
+  paraNo  NoFluxo     @relation("ArestaPara", fields: [paraNoId], references: [id], onDelete: Cascade)
+
+  @@index([empresaId, versaoId])
+  @@index([empresaId, deNoId])
 }

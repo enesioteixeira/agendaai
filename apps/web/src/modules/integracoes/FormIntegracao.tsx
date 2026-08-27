@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 
-import { Botao } from "@atende/ui";
+import { Botao } from "@mensvra/ui";
 
 import { conectarIntegracaoAction, type EstadoIntegracao } from "./actions";
 
@@ -17,9 +17,9 @@ import { conectarIntegracaoAction, type EstadoIntegracao } from "./actions";
 const CATALOGO = [
   {
     categoria: "erp" as const,
-    tipo: "instant_erp",
-    rotulo: "Instant ERP",
-    nota: "Integração nativa da família Instant",
+    tipo: "mensvra_erp",
+    rotulo: "Mensvra ERP",
+    nota: "Integração nativa da família Mensvra",
     disponivel: true,
   },
   { categoria: "erp" as const, tipo: "sankhya", rotulo: "Sankhya", nota: "Driver ainda não escrito", disponivel: false },
@@ -38,7 +38,9 @@ export function FormConectar() {
   const [escolhido, setEscolhido] = useState(CATALOGO[0]!);
 
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-2 border border-borda bg-superficie p-4">
+    // Sem moldura própria: vive dentro do `PainelRevelavel` da lista, que já é
+    // o cartão.
+    <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="categoria" value={escolhido.categoria} />
       <input type="hidden" name="tipo" value={escolhido.tipo} />
 

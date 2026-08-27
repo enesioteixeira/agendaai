@@ -22,7 +22,7 @@ describe.skipIf(!url)("B5 — GCal pull (aplicarJanelasGcal)", () => {
     const { prismaSemTenant } = await import("../unsafe");
     const { aplicarJanelasGcal } = await import("./gcal-sync");
     const { slotsBooking } = await import("./booking");
-    const { paraUtc } = await import("@atende/core");
+    const { paraUtc } = await import("@mensvra/core");
 
     const s = Date.now();
     const empresa = await prismaSemTenant.empresa.create({

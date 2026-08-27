@@ -6,7 +6,7 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
 import type { Content, FunctionDeclaration, Part } from "@google/genai";
-import type { OpcoesResponder, RespostaAgente, ToolDoTurno } from "@atende/core";
+import type { OpcoesResponder, RespostaAgente, ToolDoTurno } from "@mensvra/core";
 
 import { TIMEOUT_IA_MS } from "./http";
 

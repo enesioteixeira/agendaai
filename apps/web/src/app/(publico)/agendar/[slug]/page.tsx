@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { catalogoBooking, slotsBooking } from "@atende/db";
-import { dataNoFuso, adicionarDias } from "@atende/core";
+import { catalogoBooking, slotsBooking } from "@mensvra/db";
+import { dataNoFuso, adicionarDias } from "@mensvra/core";
 import { BookingForm } from "@/modules/booking/BookingForm";
 
 // Booking pública white-label (B4 — doc 04 §2.3). SEM sessão: o tenant vem do

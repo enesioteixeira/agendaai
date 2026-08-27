@@ -1,5 +1,5 @@
 {
-  "name": "@atende/worker",
+  "name": "@mensvra/worker",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -11,10 +11,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@atende/canais": "workspace:*",
-    "@atende/core": "workspace:*",
-    "@atende/db": "workspace:*",
-    "@atende/ia": "workspace:*",
+    "@mensvra/armazenamento": "workspace:*",
+    "@mensvra/canais": "workspace:*",
+    "@mensvra/core": "workspace:*",
+    "@mensvra/db": "workspace:*",
+    "@mensvra/ia": "workspace:*",
     "@whiskeysockets/baileys": "7.0.0-rc13",
     "pg-boss": "^10.3.0",
     "pino": "^10.3.1",

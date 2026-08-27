@@ -1,5 +1,5 @@
 // Os filtros da inbox: leitura da URL, montagem de link e tradução para o
-// `FiltroInbox` de `@atende/db`.
+// `FiltroInbox` de `@mensvra/db`.
 //
 // POR QUE ISTO É URL, E NÃO ESTADO DE COMPONENTE. Um supervisor manda "olha a
 // fila do Financeiro estourando" colando um link, e o operador que recarrega a
@@ -8,7 +8,7 @@
 // camada é toda de funções puras sobre `searchParams` — e o componente que a
 // desenha é um servidor com `<a href>`, sem JavaScript e sem hidratar nada.
 //
-// POR QUE OS SCHEMAS ZOD ESTÃO AQUI E NÃO EM `@atende/core`. Mesmo raciocínio
+// POR QUE OS SCHEMAS ZOD ESTÃO AQUI E NÃO EM `@mensvra/core`. Mesmo raciocínio
 // escrito em `modules/atendimento/schemas.ts`: a regra 14 manda para o core o que
 // é CONTRATO entre `apps/web` e `apps/worker`. Isto é a forma de uma query string
 // do painel — "parâmetro repetido chega como array", "valor desconhecido é
@@ -24,7 +24,7 @@
 // DESCARTA o id que não está entre elas: filtro pendurado num id alheio
 // mostraria "nenhuma conversa" como se a fila estivesse vazia.
 
-import { situacaoPrazoSchema, type SituacaoPrazo } from '@atende/core'
+import { situacaoPrazoSchema, type SituacaoPrazo } from '@mensvra/core'
 import { z } from 'zod'
 
 import type { EstadoConversa } from './vocabulario'
@@ -101,7 +101,7 @@ export function lerFiltros(
 }
 
 /**
- * Traduz para o `FiltroInbox` de `@atende/db`.
+ * Traduz para o `FiltroInbox` de `@mensvra/db`.
  *
  * `de` some do resultado quando é "todas": em `FiltroInbox`, `atendenteUsuarioId`
  * AUSENTE é "tanto faz" e `null` é "sem dono" — passar `null` no lugar de omitir

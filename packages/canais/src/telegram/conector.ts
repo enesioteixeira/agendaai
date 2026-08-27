@@ -10,7 +10,7 @@
 // coincide com a regra inviolavel 12. `capacidades.templates` fica `false` e a
 // interface nao expoe caminho proativo.
 
-import type { MensagemInboundNormalizada, MensagemOutbound } from "@atende/core";
+import type { MensagemInboundNormalizada, MensagemOutbound } from "@mensvra/core";
 import type { CapacidadesCanal, Conector } from "../tipos";
 
 export const capacidadesTelegram: CapacidadesCanal = {

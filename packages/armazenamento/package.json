@@ -1,5 +1,5 @@
 {
-  "name": "@atende/armazenamento",
+  "name": "@mensvra/armazenamento",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@atende/core": "workspace:*"
+    "@mensvra/core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

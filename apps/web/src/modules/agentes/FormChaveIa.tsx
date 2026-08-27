@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { Badge, Botao } from "@atende/ui";
+import { Badge, Botao } from "@mensvra/ui";
 
 import { Campo, Entrada, ErroDoFormulario, Selecao } from "@/componentes/Campo";
 

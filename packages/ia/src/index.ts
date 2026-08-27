@@ -2,12 +2,12 @@
  * ADAPTERS DE PROVEDOR DE IA e o dispatcher `responder()`.
  *
  * Este pacote é o único do repo autorizado a importar SDK de modelo — mesma
- * regra anticorrupção de `@atende/canais` para SDK de canal. **Só o
+ * regra anticorrupção de `@mensvra/canais` para SDK de canal. **Só o
  * `apps/worker` o importa**: turno de IA não roda no request do Cloudflare
  * Workers (10 ms de CPU contra um orçamento de 40 s — doc 12 §2.2).
  *
  * As DECISÕES não moram aqui: orçamento, provedor reserva, portão de PII e as
- * guardas vivem em `@atende/core/atendimento/ia`, puras e testadas. Aqui fica só
+ * guardas vivem em `@mensvra/core/atendimento/ia`, puras e testadas. Aqui fica só
  * a tradução para cada SDK.
  */
 
@@ -17,7 +17,7 @@ import {
   type OpcoesResponder,
   type Provedor,
   type RespostaAgente,
-} from "@atende/core";
+} from "@mensvra/core";
 
 export { MODELO_AVANCADO_ANTHROPIC, MODELO_PADRAO_ANTHROPIC, responderAnthropic } from "./anthropic";
 export {

@@ -1,5 +1,7 @@
 # 07 — Infraestrutura em nuvem sem investimento inicial
 
+> **Status (2026-08-23): operacional/histórico.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§4, §22). Os limites de free tier, os gatilhos objetivos de migração e o custo de cada degrau seguem válidos como mapa operacional. A hospedagem e a operação vigentes — topologia, ambientes, observabilidade e recuperação — estão no spec §4 e §22.
+
 **Sumário executivo.** Este documento é o mapa operacional da regra de **orçamento zero** do atende-ai: para cada componente da infraestrutura, registra a opção gratuita escolhida, o limite exato do free tier, o gatilho objetivo que dispara a migração e o custo do próximo degrau. Todos os números foram verificados em **julho/2026**. Três princípios governam a tabela: (1) **free tier permanente e comercialmente permitido** — nenhum serviço em produção viola termos de uso comercial (veto ao Vercel Hobby) nem a LGPD (veto ao Gemini free em produção); (2) **cada componente tem porta de saída numerada** — limite, gatilho e preço do degrau seguinte são conhecidos antes de precisarmos deles; (3) **os únicos custos aceitos no dia 1** são o domínio `.com.br` (~R$ 40/ano), a IA paga por uso (~R$ 0,14/conversa, já coberta na precificação do doc 06) e as taxas por transação do Asaas (modelo-alvo do gateway). O primeiro degrau pago esperado — Workers Paid US$ 5/mês ou Neon Launch ~US$ 19/mês — só chega com ~5–20 tenants pagantes, quando será irrelevante.
 
 ---

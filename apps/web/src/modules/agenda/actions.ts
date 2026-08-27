@@ -2,7 +2,7 @@
 
 // Server Actions do CRUD da agenda (Bloco 2 — doc 04 §2.3). Padrão de toda
 // action: sessão JWT → guard de escopo (agenda:configurar, matriz doc 02 §13)
-// → Zod de @atende/core (regra 14) → runWithTenant (a extension injeta o
+// → Zod de @mensvra/core (regra 14) → runWithTenant (a extension injeta o
 // empresaId — NUNCA à mão, regra 1) → revalidatePath.
 
 import { revalidatePath } from "next/cache";
@@ -18,8 +18,9 @@ import {
   paraUtc,
   adicionarMinutos,
   type SessaoPayload,
-} from "@atende/core";
-import { prisma, runWithTenant } from "@atende/db";
+} from "@mensvra/core";
+import { prisma, runWithTenant } from "@mensvra/db";
+import { agendaHabilitada } from "@/lib/flags";
 import { lerSessao } from "@/lib/sessao";
 
 export interface EstadoAgendaForm {
@@ -27,8 +28,14 @@ export interface EstadoAgendaForm {
   ok?: boolean;
 }
 
-// Guard comum: sessão válida + escopo de configuração da agenda.
+// Guard comum: agenda ligada + sessão válida + escopo de configuração.
+//
+// O sinalizador entra aqui, e não só no layout: `notFound()` na página some com
+// a tela, mas Server Action continua sendo um POST endereçável por quem tem
+// sessão. Sem este teste, o módulo estaria fora do produto na navegação e
+// inteiro pela rede.
 async function exigirConfigurador(): Promise<SessaoPayload> {
+  if (!agendaHabilitada()) throw new Error("A agenda não está disponível.");
   const sessao = await lerSessao();
   if (!sessao) throw new Error("Sessão expirada — entre novamente.");
   if (!temEscopo(sessao, "agenda:configurar")) {
@@ -283,6 +290,7 @@ export async function bloqueioExcluirAction(formData: FormData): Promise<void> {
 // ── Agendamentos (B3) ────────────────────────────────────────
 
 async function exigirEscopo(escopo: string): Promise<SessaoPayload> {
+  if (!agendaHabilitada()) throw new Error("A agenda não está disponível.");
   const sessao = await lerSessao();
   if (!sessao) throw new Error("Sessão expirada — entre novamente.");
   if (!temEscopo(sessao, escopo)) {
@@ -407,7 +415,7 @@ export async function clienteCriarAction(
 ): Promise<EstadoAgendaForm> {
   return comoEstado(async () => {
     const sessao = await exigirEscopo("clientes:criar");
-    const { clienteCriarSchema } = await import("@atende/core");
+    const { clienteCriarSchema } = await import("@mensvra/core");
     const parsed = clienteCriarSchema.safeParse({
       nome: formData.get("nome"),
       telefone: String(formData.get("telefone") ?? "").replace(/[^\d+]/g, "") || undefined,
@@ -427,7 +435,7 @@ export async function clienteCriarAction(
 export async function gcalDesconectarAction(formData: FormData): Promise<void> {
   const sessao = await exigirConfigurador();
   const profissionalId = String(formData.get("profissionalId") ?? "");
-  const { desconectarGcal } = await import("@atende/db");
+  const { desconectarGcal } = await import("@mensvra/db");
   await desconectarGcal(sessao.empresaId, profissionalId);
   revalidatePath("/agenda/profissionais");
 }

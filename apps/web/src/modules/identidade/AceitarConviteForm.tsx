@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+
+import { Campo, Entrada, ErroDoFormulario } from "@/componentes/Campo";
+
 import { aceitarConviteAction, type EstadoAceite } from "./convites-actions";
 
 // Conta nova: nome + criação de senha. Conta existente: a senha ATUAL do dono
@@ -10,49 +13,52 @@ export function AceitarConviteForm({
   token,
   emailJaCadastrado,
 }: {
-  token: string;
-  emailJaCadastrado: boolean;
+  readonly token: string;
+  readonly emailJaCadastrado: boolean;
 }) {
-  const [estado, action, pending] = useActionState<EstadoAceite, FormData>(aceitarConviteAction, {});
+  const [estado, action, pending] = useActionState<EstadoAceite, FormData>(
+    aceitarConviteAction,
+    {},
+  );
 
   return (
-    <form action={action} style={{ display: "grid", gap: "0.85rem" }}>
+    <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="token" value={token} />
 
       {emailJaCadastrado ? (
-        <label style={lb}>
-          Senha da sua conta atende-ai
-          <input
+        <Campo rotulo="Senha da sua conta">
+          <Entrada
             name="senha"
             type="password"
             required
             minLength={8}
-            style={ip}
             autoComplete="current-password"
           />
-        </label>
+        </Campo>
       ) : (
         <>
-          <label style={lb}>
-            Seu nome
-            <input name="nome" required style={ip} autoComplete="name" defaultValue={estado.valores?.nome} />
-          </label>
-          <label style={lb}>
-            Crie uma senha (mín. 8 caracteres)
-            <input name="senha" type="password" required minLength={8} style={ip} autoComplete="new-password" />
-          </label>
+          <Campo rotulo="Seu nome">
+            <Entrada name="nome" required autoComplete="name" defaultValue={estado.valores?.nome} />
+          </Campo>
+          <Campo rotulo="Crie uma senha" dica="Mínimo de 8 caracteres.">
+            <Entrada name="senha" type="password" required minLength={8} autoComplete="new-password" />
+          </Campo>
         </>
       )}
 
-      {estado.erro && <p style={{ color: "var(--perigo)", margin: 0, fontSize: 14 }}>{estado.erro}</p>}
+      <ErroDoFormulario>{estado.erro}</ErroDoFormulario>
 
-      <button type="submit" disabled={pending} style={bt}>
-        {pending ? "Entrando..." : emailJaCadastrado ? "Confirmar senha e aceitar" : "Criar conta e entrar"}
+      <button
+        type="submit"
+        disabled={pending}
+        className="ie-botao ie-botao--primario mt-1 w-full justify-center"
+      >
+        {pending
+          ? "Entrando…"
+          : emailJaCadastrado
+            ? "Confirmar senha e aceitar"
+            : "Criar conta e entrar"}
       </button>
     </form>
   );
 }
-
-const lb: React.CSSProperties = { display: "grid", gap: 4, fontSize: 14, color: "var(--texto)" };
-const ip: React.CSSProperties = { padding: "0.5rem 0.6rem", border: "1px solid var(--borda)", borderRadius: 6, fontSize: 15 };
-const bt: React.CSSProperties = { padding: "0.65rem", background: "var(--acento)", color: "var(--acento-texto)", border: "none", borderRadius: 6, fontSize: 15, cursor: "pointer" };

@@ -1,6 +1,8 @@
 # 01 — Arquitetura
 
-**Sumário executivo.** O atende-ai é um SaaS multi-tenant brasileiro de agendamento + atendimento omnichannel (WhatsApp primeiro) para salões, barbearias, clínicas e escritórios. A arquitetura tem exatamente **três peças**: `apps/web` (Next.js via OpenNext em Cloudflare Workers — painel PWA, booking pública white-label, API pública e recepção de webhooks), **Neon Postgres** (dados + filas pg-boss + auth-state Baileys, tudo no mesmo banco) e `apps/worker` (Node sempre-ativo em Oracle Cloud Always Free — sockets Baileys, consumidores de fila, hub SSE). Todo o desenho é orientado por duas restrições assumidas como requisito, não como acidente: **custo zero de infraestrutura** (free tiers permanentes; só domínio e gateway por transação são custos aceitos) e **isolamento de tenant como regra inviolável** (shared schema + `empresaId` pervasivo, com RLS na Fase 2). Este documento registra as decisões, os trade-offs honestos de cada uma, os bounded contexts e os riscos com mitigação.
+> **Status (2026-08-23): histórico.** A fonte de verdade do produto é `docs/00-spec-mensvra-channel.md` (§3, §4). Este documento descreve o **produto anterior ao pivô** — agendamento para negócios de horário marcado (salão, clínica, escritório) —, e nessa condição continua servindo de referência: a topologia das três peças, os trade-offs de fila, tempo real, cache e armazenamento, e os riscos com mitigação seguem sendo o raciocínio que sustenta a arquitetura de hoje. **Substituído:** os bounded contexts e os domínios, que agora são os do Mensvra Channel — fronteira e módulos em spec §3, arquitetura alvo em spec §4.
+
+**Sumário executivo.** O atende-ai é um SaaS multi-tenant brasileiro de agendamento + atendimento omnichannel (WhatsApp primeiro) para salões, barbearias, clínicas e escritórios (produto anterior ao pivô — ver banner). A arquitetura tem exatamente **três peças**: `apps/web` (Next.js via OpenNext em Cloudflare Workers — painel PWA, booking pública white-label, API pública e recepção de webhooks), **Neon Postgres** (dados + filas pg-boss + auth-state Baileys, tudo no mesmo banco) e `apps/worker` (Node sempre-ativo em Oracle Cloud Always Free — sockets Baileys, consumidores de fila, hub SSE). Todo o desenho é orientado por duas restrições assumidas como requisito, não como acidente: **custo zero de infraestrutura** (free tiers permanentes; só domínio e gateway por transação são custos aceitos) e **isolamento de tenant como regra inviolável** (shared schema + `empresaId` pervasivo, com RLS na Fase 2). Este documento registra as decisões, os trade-offs honestos de cada uma, os bounded contexts e os riscos com mitigação.
 
 ---
 
@@ -10,8 +12,8 @@
 
 O front e a borda HTTP do sistema, publicados no free tier da Cloudflare (100k req/dia, 10ms CPU por invocação). Responsabilidades:
 
-- **Painel PWA** em `app.atende-ai.com.br` — painel único para todos os tenants; o tenant vem da sessão JWT, nunca da URL.
-- **Booking pública white-label** em subdomínio wildcard `{slug}.atende-ai.com.br` — a única superfície onde o tenant é resolvido pelo hostname.
+- **Painel PWA** em `app.atende-ai.com.br` (domínio antigo; o domínio Mensvra será registrado em E0) — painel único para todos os tenants; o tenant vem da sessão JWT, nunca da URL.
+- **Booking pública white-label** em subdomínio wildcard `{slug}.atende-ai.com.br` (domínio antigo; o domínio Mensvra será registrado em E0) — a única superfície onde o tenant é resolvido pelo hostname.
 - **API pública `/api/v1`** — route handlers versionados, contrato Zod, autenticação por API key por tenant (plano Pro+).
 - **Recepção de webhooks** (Meta Graph API, Asaas, Telegram, e-mail inbound, Google Calendar watch na Fase 2) que **apenas validam assinatura, normalizam e enfileiram** no pg-boss. Nenhum webhook executa lógica de negócio na borda: o processamento pesado é sempre do worker. Isso mantém o handler dentro dos 10ms de CPU e torna a borda idempotente e barata.
 
@@ -182,12 +184,12 @@ Todas as tabelas de dados de tenant carregam `empresaId`, e toda unicidade é co
 
 ### 5.3 Resolução de tenant
 
-- **Painel único** em `app.atende-ai.com.br`: o tenant vive na **sessão JWT** com payload `{usuarioId, empresaId, unidadeId, papelId, escopos[]}`. A identidade do tenant vem **sempre da sessão** — nunca de input do cliente, de parâmetro de URL sem validação, nem de saída de modelo de IA.
-- **Wildcard `{slug}.atende-ai.com.br` só para a booking white-label**: única superfície onde o hostname resolve o tenant (lookup `slug → empresaId` cacheado no KV), e ela é read-only + criação de agendamento público com Zod na borda.
+- **Painel único** em `app.atende-ai.com.br` (domínio antigo; o domínio Mensvra será registrado em E0): o tenant vive na **sessão JWT** com payload `{usuarioId, empresaId, unidadeId, papelId, escopos[]}`. A identidade do tenant vem **sempre da sessão** — nunca de input do cliente, de parâmetro de URL sem validação, nem de saída de modelo de IA.
+- **Wildcard `{slug}.atende-ai.com.br` só para a booking white-label** (domínio antigo; o domínio Mensvra será registrado em E0): única superfície onde o hostname resolve o tenant (lookup `slug → empresaId` cacheado no KV), e ela é read-only + criação de agendamento público com Zod na borda.
 
 ### 5.4 LGPD no modelo multi-tenant
 
-Cada **empresa (tenant) é controladora** dos dados dos seus clientes finais; a **plataforma atende-ai é operadora**. Consequências práticas: os cinco models LGPD (`AuditLog`, `AccessLog`, `ConsentimentoLGPD`, `SolicitacaoLGPD`, `ConfigLgpd`) carregam `empresaId`; `ConfigLgpd` (política de retenção, textos de consentimento) é por empresa; e um **DPA (acordo de tratamento de dados) versionado é aceito no onboarding** de cada tenant, com registro do aceite em auditoria. As regras invioláveis herdadas do ev-tracker (auditoria antes de mutação destrutiva, consentimento insert-only, models LGPD sem `@relation`, soft-delete) estão no `CLAUDE.md` raiz e valem para todo o repositório.
+Cada **empresa (tenant) é controladora** dos dados dos seus clientes finais; a **plataforma Mensvra Channel é operadora**. Consequências práticas: os cinco models LGPD (`AuditLog`, `AccessLog`, `ConsentimentoLGPD`, `SolicitacaoLGPD`, `ConfigLgpd`) carregam `empresaId`; `ConfigLgpd` (política de retenção, textos de consentimento) é por empresa; e um **DPA (acordo de tratamento de dados) versionado é aceito no onboarding** de cada tenant, com registro do aceite em auditoria. As regras invioláveis herdadas do ev-tracker (auditoria antes de mutação destrutiva, consentimento insert-only, models LGPD sem `@relation`, soft-delete) estão no `CLAUDE.md` raiz e valem para todo o repositório.
 
 ---
 

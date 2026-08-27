@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { Botao, Confirmar } from "@atende/ui";
+import { Botao, Confirmar } from "@mensvra/ui";
 
 import type { EstadoDeConfiguracao } from "./configuracao-actions";
 

@@ -9,7 +9,7 @@ import {
   papeisPadrao,
   ESCOPOS,
   type CadastroInicialInput,
-} from "@atende/core";
+} from "@mensvra/core";
 
 export interface ResultadoOnboarding {
   empresaId: string;

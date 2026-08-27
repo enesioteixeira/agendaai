@@ -1,6 +1,6 @@
 // Camada de dados das FILAS DE ATENDIMENTO e do CICLO DE VIDA DA CONVERSA (E1).
 //
-// Divisão de trabalho com `@atende/core/atendimento/filas`: a decisão é lá e é
+// Divisão de trabalho com `@mensvra/core/atendimento/filas`: a decisão é lá e é
 // pura (quem recebe, até quando, se a fila está aberta); aqui é só o I/O que
 // alimenta essa decisão e o que grava o resultado. Nenhuma regra de escolha de
 // atendente ou de contagem de prazo é reimplementada neste arquivo — se alguma
@@ -14,7 +14,7 @@
 // `findFirst` simplesmente não acha, e a mensagem de erro é explícita.
 //
 // Zod: a borda (payload da server action, payload do job) valida com os schemas
-// de `@atende/core` — `packages/db` não tem zod como dependência direta de
+// de `@mensvra/core` — `packages/db` não tem zod como dependência direta de
 // propósito. O único dado de tenant em formato livre que passa por aqui é o
 // `Fila.horarioJson`, e ele é validado com `horarioFilaSchema`, o MESMO schema
 // que o núcleo usa para ler o expediente: expediente que o roteador não
@@ -29,7 +29,7 @@ import {
   type FilaParaRoteamento,
   type MembroParaRoteamento,
   type SituacaoPrazo,
-} from "@atende/core";
+} from "@mensvra/core";
 import type { EstadoConversa } from "@prisma/client";
 
 import { Prisma } from "../client";
@@ -675,6 +675,16 @@ export interface ItemInbox {
   primeiraRespostaEm: Date | null;
   prazoPrimeiraRespostaEm: Date | null;
   situacaoPrazo: SituacaoPrazo;
+  /** Início da conversa. É o carimbo a exibir quando ainda não há mensagem. */
+  criadoEm: Date;
+  /**
+   * Último toque na linha — é por ele que a inbox ORDENA, e o `inbound` toca a
+   * conversa de propósito a cada mensagem para isso funcionar.
+   *
+   * Não serve para EXIBIR: assumir a conversa ou aplicar uma etiqueta também
+   * reescreve o campo, e a linha passaria a anunciar "há 2 min" ao lado do
+   * texto de uma mensagem de ontem.
+   */
   atualizadoEm: Date;
 }
 
@@ -742,6 +752,7 @@ export async function listarInbox(filtro: FiltroInbox = {}): Promise<ItemInbox[]
     select: {
       id: true,
       estado: true,
+      criadoEm: true,
       atualizadoEm: true,
       primeiraRespostaEm: true,
       prazoPrimeiraRespostaEm: true,
@@ -827,6 +838,7 @@ export async function listarInbox(filtro: FiltroInbox = {}): Promise<ItemInbox[]
       c.primeiraRespostaEm,
       c.fila?.prazoPrimeiraRespostaMin,
     ),
+    criadoEm: c.criadoEm,
     atualizadoEm: c.atualizadoEm,
   }));
 

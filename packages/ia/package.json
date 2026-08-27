@@ -1,5 +1,5 @@
 {
-  "name": "@atende/ia",
+  "name": "@mensvra/ia",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -7,13 +7,12 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.109.0",
-    "@atende/core": "workspace:*",
+    "@mensvra/core": "workspace:*",
     "@google/genai": "^2.10.0",
     "openai": "^6.46.0"
   },
